@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — {{ vendor.business_name }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Vendor Console</div>
+      <a href="{% url 'vendors:dashboard' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg> Dashboard Overview</a>
+      <a href="{% url 'vendors:my_services' %}" class="sidebar-link active"><svg class="icon" aria-hidden="true"><use href="#i-box"></use></svg> My Service Packages</a>
+      <a href="{% url 'vendors:enquiries' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg> Enquiries & Quotes</a>
+      <a href="{% url 'vendors:profile' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-building"></use></svg> Business Profile</a>
+      <a href="{% url 'accounts:profile_settings' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg> Account Settings</a>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div style="margin-bottom: 32px;">
+      <a href="{% url 'vendors:my_services' %}" style="font-size: 0.85rem; color: var(--primary); font-weight: 600;">← Back to Packages</a>
+      <h1 style="font-size: 1.8rem; font-weight: 800; color: var(--text-primary); margin-top: 6px;">{{ title }}</h1>
+    </div>
+
+    <div class="card" style="max-width: 680px;">
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+
+          <div class="form-group">
+            <label class="form-label">Package Title *</label>
+            {{ form.title }}
+            {% if form.title.errors %}<div class="form-error">{{ form.title.errors.0 }}</div>{% endif %}
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Price (₹) *</label>
+              {{ form.price }}
+              {% if form.price.errors %}<div class="form-error">{{ form.price.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+              <label class="form-label">Pricing Unit *</label>
+              {{ form.pricing_unit }}
+              {% if form.pricing_unit.errors %}<div class="form-error">{{ form.pricing_unit.errors.0 }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Package Description & Inclusions *</label>
+            {{ form.description }}
+            {% if form.description.errors %}<div class="form-error">{{ form.description.errors.0 }}</div>{% endif %}
+          </div>
+
+          <div class="form-group" style="margin-top: 16px;">
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.9rem;">
+              {{ form.is_active }}
+              <strong>Active and visible on hall detail pages</strong>
+            </label>
+          </div>
+
+          <div style="display: flex; gap: 12px; margin-top: 24px;">
+            <button type="submit" class="btn btn-primary btn-lg">
+              Save Service Package
+            </button>
+            <a href="{% url 'vendors:my_services' %}" class="btn btn-secondary btn-lg">
+              Cancel
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

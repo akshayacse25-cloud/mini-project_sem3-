@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% block title %}Match Preferences — Community Hall Booking App{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Customer Menu</div>
+      <a href="{% url 'core:customer_dashboard' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg> Customer Dashboard</a>
+      <a href="{% url 'bookings:my_bookings' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg> My Bookings</a>
+      <a href="{% url 'halls:saved' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg> Shortlisted Venues</a>
+      <a href="{% url 'accounts:match_preferences' %}" class="sidebar-link active"><svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg> Match Preferences</a>
+      <a href="{% url 'accounts:profile_settings' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg> Profile Settings</a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div style="margin-bottom: 32px;">
+      <h1 style="font-size: 1.8rem; font-weight: 800; color: var(--text-primary); margin-bottom: 6px;">Smart Recommendation Weights</h1>
+      <p style="color: var(--text-secondary); font-size: 0.95rem;">
+        Fine-tune how Community Hall Booking App calculates your venue recommendation scores (0–100%) across budget, capacity, location, amenities, and ratings.
+      </p>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px;">
+        <!-- Filter Preferences Card -->
+        <div class="card">
+          <div class="card-header">
+            <h3 style="font-size: 1.15rem; font-weight: 700;"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg> Preferred Event Profile</h3>
+          </div>
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Preferred City</label>
+                {{ form.preferred_city }}
+              </div>
+              <div class="form-group">
+                <label class="form-label">Preferred State</label>
+                {{ form.preferred_state }}
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Min Budget (₹)</label>
+                {{ form.min_budget }}
+              </div>
+              <div class="form-group">
+                <label class="form-label">Max Budget (₹)</label>
+                {{ form.max_budget }}
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Min Expected Guests</label>
+                {{ form.min_guests }}
+              </div>
+              <div class="form-group">
+                <label class="form-label">Max Expected Guests</label>
+                {{ form.max_guests }}
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Preferred Venue Type</label>
+              {{ form.preferred_hall_type }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Weighted Scoring Controls Card -->
+        <div class="card">
+          <div class="card-header">
+            <h3 style="font-size: 1.15rem; font-weight: 700;"><svg class="icon" aria-hidden="true"><use href="#i-scale"></use></svg> Recommendation Weightings (0–100)</h3>
+          </div>
+          <div class="card-body">
+            <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 20px;">
+              Give higher weights to criteria that matter most to you. Our algorithm normalises these inputs dynamically.
+            </p>
+
+            <div class="form-group">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                <label class="form-label"><svg class="icon" aria-hidden="true"><use href="#i-rupee"></use></svg> Budget Adherence Weight</label>
+                <span id="val_budget" style="font-weight: 700; color: var(--primary);">{{ pref.weight_budget }}</span>
+              </div>
+              {{ form.weight_budget }}
+            </div>
+
+            <div class="form-group">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                <label class="form-label"><svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg> Guest Capacity Fit Weight</label>
+                <span id="val_capacity" style="font-weight: 700; color: var(--primary);">{{ pref.weight_capacity }}</span>
+              </div>
+              {{ form.weight_capacity }}
+            </div>
+
+            <div class="form-group">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                <label class="form-label"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg> Location Proximity Weight</label>
+                <span id="val_proximity" style="font-weight: 700; color: var(--primary);">{{ pref.weight_proximity }}</span>
+              </div>
+              {{ form.weight_proximity }}
+            </div>
+
+            <div class="form-group">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                <label class="form-label"><svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg> Amenities Availability Weight</label>
+                <span id="val_amenities" style="font-weight: 700; color: var(--primary);">{{ pref.weight_amenities }}</span>
+              </div>
+              {{ form.weight_amenities }}
+            </div>
+
+            <div class="form-group">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                <label class="form-label"><svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg> Customer Ratings & Reviews Weight</label>
+                <span id="val_ratings" style="font-weight: 700; color: var(--primary);">{{ pref.weight_ratings }}</span>
+              </div>
+              {{ form.weight_ratings }}
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full btn-lg" style="margin-top: 16px;">
+              Save Preferences & Recalculate Scores
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

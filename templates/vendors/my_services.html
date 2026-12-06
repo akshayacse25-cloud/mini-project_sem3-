@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}My Service Packages — {{ vendor.business_name }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Vendor Console</div>
+      <a href="{% url 'vendors:dashboard' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg> Dashboard Overview</a>
+      <a href="{% url 'vendors:my_services' %}" class="sidebar-link active"><svg class="icon" aria-hidden="true"><use href="#i-box"></use></svg> My Service Packages</a>
+      <a href="{% url 'vendors:enquiries' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg> Enquiries & Quotes</a>
+      <a href="{% url 'vendors:profile' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-building"></use></svg> Business Profile</a>
+      <a href="{% url 'accounts:profile_settings' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg> Account Settings</a>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div style="margin-bottom: 32px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;">
+      <div>
+        <h1 style="font-size: 1.8rem; font-weight: 800; color: var(--text-primary); margin-bottom: 6px;">Service Packages</h1>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;">Configure your published services and package rates shown on venue detail pages</p>
+      </div>
+
+      <a href="{% url 'vendors:package_create' %}" class="btn btn-primary">
+        + Create New Package
+      </a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px;">
+      {% for pkg in packages %}
+        <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; {% if not pkg.is_active %}opacity: 0.65;{% endif %}">
+          <div class="card-body">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+              <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-primary);">{{ pkg.title }}</h3>
+              {% if pkg.is_active %}
+                <span class="badge badge-success">Active</span>
+              {% else %}
+                <span class="badge badge-secondary">Deactivated</span>
+              {% endif %}
+            </div>
+
+            <div style="font-size: 1.4rem; font-weight: 900; color: var(--primary); margin-bottom: 12px;">
+              ₹{{ pkg.price|floatformat:0 }}
+              <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 400;">/ {{ pkg.get_pricing_unit_display }}</span>
+            </div>
+
+            <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6; margin-bottom: 20px;">
+              {{ pkg.description }}
+            </p>
+          </div>
+
+          <div class="card-footer" style="display: flex; justify-content: space-between; align-items: center;">
+            <a href="{% url 'vendors:package_edit' pk=pkg.pk %}" class="btn btn-secondary btn-sm">
+              <svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg> Edit
+            </a>
+            <a href="{% url 'vendors:package_toggle' pk=pkg.pk %}" class="btn btn-outline btn-sm">
+              {% if pkg.is_active %}Deactivate{% else %}Activate{% endif %}
+            </a>
+          </div>
+        </div>
+      {% empty %}
+        <div class="card" style="grid-column: 1 / -1; padding: 48px 24px; text-align: center;">
+          <div style="font-size: 3rem; margin-bottom: 12px;"><svg class="icon" aria-hidden="true"><use href="#i-box"></use></svg></div>
+          <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 8px;">No Service Packages Yet</h3>
+          <p style="color: var(--text-secondary); max-width: 440px; margin: 0 auto 20px;">
+            Create your first service package to appear on venue listing pages for {{ vendor.city }}.
+          </p>
+          <a href="{% url 'vendors:package_create' %}" class="btn btn-primary">
+            Create First Package
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+

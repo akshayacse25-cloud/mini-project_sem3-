@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Manage Venue Halls — {{ org.name }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Venue Management</div>
+      <a href="{% url 'core:tenant_dashboard' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg> Management Overview</a>
+      <a href="{% url 'core:tenant_halls' %}" class="sidebar-link active"><svg class="icon" aria-hidden="true"><use href="#i-building"></use></svg> Manage Halls</a>
+      <a href="{% url 'core:tenant_locations' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg> Business Locations</a>
+      <a href="{% url 'bookings:tenant_bookings' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-clipboard"></use></svg> Booking Requests</a>
+      <a href="{% url 'accounts:profile_settings' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg> Account Settings</a>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div style="margin-bottom: 32px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;">
+      <div>
+        <h1 style="font-size: 1.8rem; font-weight: 800; color: var(--text-primary); margin-bottom: 6px;">Manage Venue Halls</h1>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;">Configure hall capacity, weekday/weekend tariffs, cleaning fees, and publication status</p>
+      </div>
+
+      <a href="{% url 'core:tenant_hall_create' %}" class="btn btn-primary">
+        + Create New Hall
+      </a>
+    </div>
+
+    <div class="card">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Hall Name</th>
+              <th>Location Branch</th>
+              <th>Capacity</th>
+              <th>Tariffs (Weekday / Weekend)</th>
+              <th>Bookings</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for hall in halls %}
+              <tr>
+                <td>
+                  <strong>{{ hall.name }}</strong>
+                  <div style="font-size: 0.78rem; color: var(--text-muted); text-transform: capitalize;">
+                    {{ hall.hall_type }} Hall • Rating: <svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg> {{ hall.rating }}
+                  </div>
+                </td>
+                <td>
+                  {{ hall.location.name|default:"Unassigned" }}
+                  <div style="font-size: 0.78rem; color: var(--text-muted);">{{ hall.location.city }}</div>
+                </td>
+                <td>{{ hall.capacity_min }}–{{ hall.capacity_max }} pax</td>
+                <td>
+                  <div>W/D: <strong>₹{{ hall.base_price_weekday|floatformat:0 }}</strong></div>
+                  <div style="font-size: 0.8rem; color: var(--text-secondary);">W/E: <strong>₹{{ hall.base_price_weekend|floatformat:0 }}</strong></div>
+                </td>
+                <td>
+                  <span class="badge badge-info">{{ hall.bookings_count }} Bookings</span>
+                </td>
+                <td>
+                  {% if hall.status == 'published' %}
+                    <span class="badge badge-success">Live (Published)</span>
+                  {% elif hall.status == 'unpublished' %}
+                    <span class="badge badge-warning">Draft (Unpublished)</span>
+                  {% else %}
+                    <span class="badge badge-secondary">Deactivated</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <div style="display: flex; gap: 6px;">
+                    <a href="{% url 'halls:detail' pk=hall.pk %}" class="btn btn-secondary btn-sm" target="_blank" title="View Public Page">
+                      <svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg>
+                    </a>
+                    <a href="{% url 'core:tenant_hall_edit' pk=hall.pk %}" class="btn btn-secondary btn-sm" title="Edit Hall">
+                      <svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg> Edit
+                    </a>
+                    <a href="{% url 'core:tenant_hall_toggle' pk=hall.pk %}" class="btn btn-outline btn-sm" title="Toggle Publish Status">
+                      {% if hall.status == 'published' %}Unpublish{% else %}Publish{% endif %}
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 48px; color: var(--text-secondary);">
+                  No halls added yet. Click "+ Create New Hall" to start publishing your venue spaces.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

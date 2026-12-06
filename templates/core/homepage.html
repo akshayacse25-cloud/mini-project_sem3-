@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+{% block title %}Community Hall Booking App — Premier Venue Booking & Event Services Platform{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+  <div style="max-width: 900px; margin: 0 auto; position: relative; z-index: 2;">
+    <span class="badge" style="background: rgba(255,255,255,0.15); color: #FCD34D; font-size: 0.85rem; padding: 6px 16px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(8px);">
+      <svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg> India's Multi-Role Venue & Event Services Marketplace
+    </span>
+    <h1 class="hero-title">
+      Celebrate Moments in <span>Extraordinary</span> Venues
+    </h1>
+    <p class="hero-subtitle">
+      Discover luxurious banquet halls, royal palace grounds, and premier event spaces seamlessly integrated with verified caterers, decorators, and photographers.
+    </p>
+
+    <!-- Search Box Card -->
+    <div style="background: var(--bg-card); border-radius: var(--radius-xl); padding: 16px 20px; box-shadow: var(--shadow-xl); border: 1px solid var(--border); margin-top: 24px; text-align: left;">
+      <form method="get" action="{% url 'halls:list' %}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) auto; gap: 14px; align-items: flex-end;">
+        <div>
+          <label style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 4px;">
+            <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg> City / Region
+          </label>
+          <select name="city" class="form-control" style="height: 44px; font-size: 0.95rem;">
+            <option value="">All Cities</option>
+            {% for c in cities %}
+              <option value="{{ c }}">{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 4px;">
+            <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg> Event Date
+          </label>
+          <input type="date" name="event_date" class="form-control" style="height: 44px; font-size: 0.95rem;" min="{% now 'Y-m-d' %}">
+        </div>
+
+        <div>
+          <label style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 4px;">
+            <svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg> Number of Guests
+          </label>
+          <input type="number" name="min_guests" class="form-control" placeholder="e.g. 350" style="height: 44px; font-size: 0.95rem;">
+        </div>
+
+        <div>
+          <button type="submit" class="btn btn-primary btn-lg" style="height: 44px; width: 100%; font-size: 1rem; font-weight: 700; padding: 0 28px;">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg> Find Venues
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- Stats Bar -->
+<div style="background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 24px 0;">
+  <div style="max-width: 1280px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 24px; text-align: center;">
+    <div>
+      <div style="font-size: 2rem; font-weight: 900; color: var(--primary);">10,000+</div>
+      <div style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Celebrations Hosted</div>
+    </div>
+    <div>
+      <div style="font-size: 2rem; font-weight: 900; color: var(--secondary);">500+</div>
+      <div style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Curated Banquet Halls</div>
+    </div>
+    <div>
+      <div style="font-size: 2rem; font-weight: 900; color: var(--accent);">250+</div>
+      <div style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Verified Service Vendors</div>
+    </div>
+    <div>
+      <div style="font-size: 2rem; font-weight: 900; color: var(--success);">50+</div>
+      <div style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Metropolitan Cities</div>
+    </div>
+  </div>
+</div>
+
+<!-- Key Platform Capabilities -->
+<section style="max-width: 1280px; margin: 80px auto; padding: 0 24px;">
+  <div style="text-align: center; margin-bottom: 48px;">
+    <span class="badge badge-primary" style="margin-bottom: 8px;">Why Community Hall Booking App Platform</span>
+    <h2 style="font-size: 2.2rem; font-weight: 800; color: var(--text-primary);">A Unified Celebration Ecosystem</h2>
+    <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto; font-size: 1rem;">
+      Bridging banquet venues, verified event artisans, and host planners in one cohesive, transparent interface.
+    </p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px;">
+    <div class="card" style="padding: 28px; border-radius: var(--radius-xl);">
+      <div style="width: 56px; height: 56px; background: rgba(15,118,110,0.12); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin-bottom: 16px;">
+        <svg class="icon" aria-hidden="true"><use href="#i-building"></use></svg>
+      </div>
+      <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 8px;">Verified Luxury Venues</h3>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6;">
+        Detailed seating charts, transparent weekday/weekend tariffs, and 18% GST calculation with zero hidden extras.
+      </p>
+    </div>
+
+    <div class="card" style="padding: 28px; border-radius: var(--radius-xl);">
+      <div style="width: 56px; height: 56px; background: rgba(245,158,11,0.12); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin-bottom: 16px;">
+        <svg class="icon" aria-hidden="true"><use href="#i-flower"></use></svg>
+      </div>
+      <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 8px;">Integrated Vendor Marketplace</h3>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6;">
+        Discover caterers, decorators, and photographers operating in the exact city of your chosen venue.
+      </p>
+    </div>
+
+    <div class="card" style="padding: 28px; border-radius: var(--radius-xl);">
+      <div style="width: 56px; height: 56px; background: rgba(236,72,153,0.12); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin-bottom: 16px;">
+        <svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg>
+      </div>
+      <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 8px;">AI Recommendation Scores</h3>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6;">
+        Dynamic 0–100% suitability match scores weighted to your custom budget, capacity, location, and amenity preferences.
+      </p>
+    </div>
+
+    <div class="card" style="padding: 28px; border-radius: var(--radius-xl);">
+      <div style="width: 56px; height: 56px; background: rgba(16,185,129,0.12); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin-bottom: 16px;">
+        <svg class="icon" aria-hidden="true"><use href="#i-receipt"></use></svg>
+      </div>
+      <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 8px;">Consolidated GST Invoice</h3>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6;">
+        Merge venue booking with accepted vendor quotations into a single event cart, secure checkout, and printable tax invoice.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Venues Showcase -->
+<section style="background: var(--bg-card); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 80px 0;">
+  <div style="max-width: 1280px; margin: 0 auto; padding: 0 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 40px; flex-wrap: wrap; gap: 16px;">
+      <div>
+        <span class="badge badge-primary" style="margin-bottom: 8px;">Top Rated Spaces</span>
+        <h2 style="font-size: 2.2rem; font-weight: 800; color: var(--text-primary);">Featured Banquet Halls</h2>
+        <p style="color: var(--text-secondary); font-size: 1rem; margin-top: 4px;">
+          Hand-picked premier venues in Mumbai, Delhi, and Bangalore with stellar reviews
+        </p>
+      </div>
+
+      <a href="{% url 'halls:list' %}" class="btn btn-outline">
+        View All Venues →
+      </a>
+    </div>
+
+    <div class="halls-grid">
+      {% for hall in featured_halls %}
+        <div class="card hall-card">
+          <div class="hall-photo">
+            <img src="{{ hall.primary_photo_url }}" alt="Representative stock photograph for {{ hall.name }}" onerror="this.onerror=null;this.src='/static/images/halls/fallback.webp';">
+            <div class="hall-photo-scrim">
+            <div style="display: flex; justify-content: space-between;">
+              <span class="badge" style="background: rgba(0,0,0,0.5); color: white; text-transform: capitalize;">
+                {{ hall.hall_type }}
+              </span>
+              <span style="font-size: 1.1rem;"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg></span>
+            </div>
+            <div>
+              <h3 style="font-size: 1.25rem; font-weight: 800; color: white;">{{ hall.name }}</h3>
+              <div style="font-size: 0.85rem; opacity: 0.9;"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg> {{ hall.location.city }}</div>
+            </div>
+            </div>
+          </div>
+
+          <div class="hall-card-body">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 0.88rem; color: var(--text-secondary);">
+              <span><svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg> {{ hall.capacity_min }}–{{ hall.capacity_max }} Guests</span>
+              <span class="hall-card-rating"><svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg> {{ hall.rating }} ({{ hall.review_count }})</span>
+            </div>
+
+            <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 16px; height: 38px; overflow: hidden; text-overflow: ellipsis;">
+              {{ hall.description|truncatewords:14 }}
+            </p>
+
+            <div style="border-top: 1px solid var(--border-light); padding-top: 14px; display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-size: 0.72rem; color: var(--text-muted);">From</div>
+                <div class="hall-card-price">
+                  ₹{{ hall.starting_price|floatformat:0 }} <span>/day</span>
+                </div>
+              </div>
+
+              <a href="{% url 'halls:detail' pk=hall.pk %}" class="btn btn-primary btn-sm">
+                Inspect Venue
+              </a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Dual Call-to-Action for Partners -->
+<section style="max-width: 1280px; margin: 80px auto; padding: 0 24px;">
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px;">
+    <!-- Venue Owners CTA -->
+    <div class="card" style="padding: 40px; background: linear-gradient(135deg, rgba(15,118,110,0.08), rgba(236,72,153,0.05)); border: 1.5px solid rgba(15,118,110,0.2); border-radius: var(--radius-xl);">
+      <div style="font-size: 2.5rem; margin-bottom: 12px;"><svg class="icon" aria-hidden="true"><use href="#i-building"></use></svg></div>
+      <h3 style="font-size: 1.5rem; font-weight: 800; color: var(--text-primary); margin-bottom: 10px;">Are You a Venue Owner?</h3>
+      <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 24px;">
+        List your convention centres and banquet halls. Manage multiple city branches, coordinate booking requests, and automate quotation workflows.
+      </p>
+      <a href="{% url 'accounts:register_tenant_owner' %}" class="btn btn-primary btn-lg">
+        List Your Venue Organisation →
+      </a>
+    </div>
+
+    <!-- Service Vendors CTA -->
+    <div class="card" style="padding: 40px; background: linear-gradient(135deg, rgba(245,158,11,0.08), rgba(239,68,68,0.05)); border: 1.5px solid rgba(245,158,11,0.2); border-radius: var(--radius-xl);">
+      <div style="font-size: 2.5rem; margin-bottom: 12px;"><svg class="icon" aria-hidden="true"><use href="#i-flower"></use></svg></div>
+      <h3 style="font-size: 1.5rem; font-weight: 800; color: var(--text-primary); margin-bottom: 10px;">Event Vendors & Caterers</h3>
+      <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 24px;">
+        Reach customers actively booking halls in your city. Showcase your service packages, submit official price quotes, and lock in celebration contracts.
+      </p>
+      <a href="{% url 'accounts:register_vendor' %}" class="btn btn-secondary btn-lg" style="background: var(--secondary); color: white; border: none;">
+        Register as Service Vendor →
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+

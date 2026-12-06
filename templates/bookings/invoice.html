@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+{% block title %}Tax Invoice #{{ invoice.invoice_number }} — Community Hall Booking App{% endblock %}
+
+{% block extra_css %}
+<style>
+@media print {
+  header.navbar, footer, .no-print, #compare-bar, .theme-toggle {
+    display: none !important;
+  }
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  .invoice-card {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .main-content {
+    padding: 0 !important;
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="no-print" style="background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 20px 0;">
+  <div style="max-width: 900px; margin: 0 auto; padding: 0 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+    <div>
+      <span class="badge badge-success"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Payment Confirmed</span>
+      <h1 style="font-size: 1.5rem; font-weight: 800; color: var(--text-primary); margin-top: 4px;">Event Tax Invoice</h1>
+    </div>
+
+    <div style="display: flex; gap: 10px;">
+      <button onclick="window.print()" class="btn btn-primary">
+        <svg class="icon" aria-hidden="true"><use href="#i-print"></use></svg> Print / Save as PDF
+      </button>
+      <a href="{% url 'bookings:my_bookings' %}" class="btn btn-secondary">
+        My Bookings
+      </a>
+    </div>
+  </div>
+</div>
+
+<div style="max-width: 900px; margin: 32px auto; padding: 0 24px;">
+  <div class="card invoice-card" style="padding: 44px; box-shadow: var(--shadow-xl); border-radius: var(--radius-xl); background: var(--bg-card);">
+    <!-- Invoice Header -->
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--border); padding-bottom: 28px; margin-bottom: 28px;">
+      <div>
+        <div style="font-size: 1.8rem; font-weight: 900; color: var(--primary);"><svg class="icon" aria-hidden="true"><use href="#i-building"></use></svg> Event<span style="color: var(--secondary);">Hall</span></div>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px; line-height: 1.4;">
+          Community Hall Booking App Hospitality Technologies Pvt. Ltd.<br>
+          GSTIN: 27AABCE1234F1Z8<br>
+          Corporate Office: Bandra West, Mumbai, MH - 400050
+        </p>
+      </div>
+
+      <div style="text-align: right;">
+        <h2 style="font-size: 1.8rem; font-weight: 900; color: var(--text-primary); letter-spacing: 0.05em;">TAX INVOICE</h2>
+        <div style="font-size: 1rem; font-weight: 700; color: var(--primary); margin-top: 4px;">{{ invoice.invoice_number }}</div>
+        <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 2px;">
+          Date: {{ invoice.invoice_date|date:"d M Y" }}
+        </div>
+        <span class="badge badge-success" style="margin-top: 6px; font-size: 0.78rem;">
+          PAYMENT STATUS: {{ invoice.payment_status|upper }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Client & Event Info Columns -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 32px;">
+      <div>
+        <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px;">Billed To (Customer):</div>
+        <div style="font-size: 1.1rem; font-weight: 800; color: var(--text-primary);">
+          {{ booking.customer.get_full_name|default:booking.customer.username }}
+        </div>
+        <div style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 4px; line-height: 1.5;">
+          Email: {{ booking.customer.email }}<br>
+          Phone: {{ booking.customer.profile.phone|default:"+91 9876543210" }}<br>
+          City: {{ booking.customer.profile.city|default:"Mumbai" }}, {{ booking.customer.profile.state|default:"Maharashtra" }}
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px;">Event & Reservation Details:</div>
+        <div style="font-size: 1.1rem; font-weight: 800; color: var(--text-primary);">
+          {{ booking.hall.name }}
+        </div>
+        <div style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 4px; line-height: 1.5;">
+          Location: {{ booking.hall.location.name }}, {{ booking.hall.location.city }}<br>
+          Date: <strong>{{ booking.event_date|date:"l, d F Y" }}</strong><br>
+          Type: {{ booking.get_event_type_display }} • {{ booking.guest_count }} Guests ({{ booking.get_slot_display }})
+        </div>
+      </div>
+    </div>
+
+    <!-- Itemised Charges Table -->
+    <div style="margin-bottom: 28px;">
+      <h3 style="font-size: 1rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; color: var(--text-muted);">
+        Itemised Invoice Breakdown
+      </h3>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 50%;">Description / Service Partner</th>
+              <th style="text-align: center;">Rate / Tax</th>
+              <th style="text-align: right;">Amount (INR)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- 1. Hall Rental -->
+            <tr>
+              <td>
+                <strong>{{ booking.hall.name }} Venue Rental</strong>
+                <div style="font-size: 0.8rem; color: var(--text-secondary);">
+                  {{ booking.get_slot_display }} booking on {{ booking.event_date|date:"d M Y" }}
+                </div>
+              </td>
+              <td style="text-align: center;">Base Tariff</td>
+              <td style="text-align: right;">₹{{ booking.hall_charge|floatformat:2 }}</td>
+            </tr>
+
+            <!-- 2. Cleaning & Sanitizing -->
+            <tr>
+              <td>
+                <strong>Sanitation & Event Preparation Fee</strong>
+                <div style="font-size: 0.8rem; color: var(--text-secondary);">Mandatory cleaning charge</div>
+              </td>
+              <td style="text-align: center;">Standard</td>
+              <td style="text-align: right;">₹{{ booking.cleaning_fee|floatformat:2 }}</td>
+            </tr>
+
+            <!-- 3. Hall GST -->
+            <tr>
+              <td>
+                <strong>Goods & Services Tax (GST) on Hall Services</strong>
+                <div style="font-size: 0.8rem; color: var(--text-secondary);">
+                  CGST (9%) + SGST (9%) on taxable amount (₹{{ invoice.subtotal|floatformat:2 }})
+                </div>
+              </td>
+              <td style="text-align: center;"><span class="badge badge-primary">18.00%</span></td>
+              <td style="text-align: right; font-weight: 600;">₹{{ invoice.gst_amount|floatformat:2 }}</td>
+            </tr>
+
+            <!-- 4. Security Deposit -->
+            {% if booking.security_deposit %}
+              <tr>
+                <td>
+                  <strong>Refundable Damage & Security Deposit</strong>
+                  <div style="font-size: 0.8rem; color: var(--text-secondary);">Refunded post-event inspection</div>
+                </td>
+                <td style="text-align: center;">Refundable</td>
+                <td style="text-align: right;">₹{{ booking.security_deposit|floatformat:2 }}</td>
+              </tr>
+            {% endif %}
+
+            <!-- 5. Parking Fee -->
+            {% if booking.parking_charge %}
+              <tr>
+                <td>
+                  <strong>Valet & Event Parking Facilities</strong>
+                  <div style="font-size: 0.8rem; color: var(--text-secondary);">Dedicated guest vehicle management</div>
+                </td>
+                <td style="text-align: center;">Included</td>
+                <td style="text-align: right;">₹{{ booking.parking_charge|floatformat:2 }}</td>
+              </tr>
+            {% endif %}
+
+            <!-- 6. Accepted Vendor Services Section -->
+            {% if vendor_services %}
+              <tr style="background: var(--bg-secondary);">
+                <td colspan="3" style="font-weight: 700; text-transform: uppercase; font-size: 0.8rem; color: var(--secondary);">
+                  <svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg> Accepted Celebration Vendor Partners
+                </td>
+              </tr>
+              {% for vs in vendor_services %}
+                <tr>
+                  <td>
+                    <strong>{{ vs.vendor.business_name }}</strong> — <span style="text-transform: capitalize;">{{ vs.vendor.get_category_display }}</span>
+                    <div style="font-size: 0.8rem; color: var(--text-secondary);">
+                      Package: {{ vs.package.title|default:"Custom Quotation" }}
+                      {% if vs.quotation_note %}• Note: {{ vs.quotation_note }}{% endif %}
+                    </div>
+                  </td>
+                  <td style="text-align: center;"><span class="badge badge-success">Agreed Quote</span></td>
+                  <td style="text-align: right; font-weight: 700;">₹{{ vs.quoted_price|floatformat:2 }}</td>
+                </tr>
+              {% endfor %}
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Totals Calculation Block -->
+    <div style="display: flex; justify-content: flex-end;">
+      <div style="width: 380px; display: flex; flex-direction: column; gap: 8px; font-size: 0.95rem;">
+        <div style="display: flex; justify-content: space-between; color: var(--text-secondary);">
+          <span>Venue Subtotal:</span>
+          <span>₹{{ invoice.subtotal|floatformat:2 }}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; color: var(--text-secondary);">
+          <span>GST (18% Applicable):</span>
+          <span>₹{{ invoice.gst_amount|floatformat:2 }}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; color: var(--text-secondary);">
+          <span>Vendor Services Total:</span>
+          <span>₹{{ invoice.vendor_total|floatformat:2 }}</span>
+        </div>
+        {% if booking.security_deposit %}
+          <div style="display: flex; justify-content: space-between; color: var(--text-secondary);">
+            <span>Refundable Deposit:</span>
+            <span>₹{{ booking.security_deposit|floatformat:2 }}</span>
+          </div>
+        {% endif %}
+        <div style="display: flex; justify-content: space-between; border-top: 2px solid var(--border); padding-top: 10px; font-size: 1.4rem; font-weight: 900; color: var(--text-primary);">
+          <span>Grand Total:</span>
+          <span style="color: var(--primary);">₹{{ invoice.grand_total|floatformat:2 }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer Terms & Stamp -->
+    <div style="margin-top: 48px; border-top: 1px solid var(--border); padding-top: 24px; display: flex; justify-content: space-between; align-items: flex-end; font-size: 0.8rem; color: var(--text-muted);">
+      <div>
+        <strong>Terms & Conditions:</strong><br>
+        1. This document serves as a valid computer-generated tax invoice under GST Rules.<br>
+        2. Refundable deposits are returned within 5 business days post event clearance.<br>
+        3. Vendor deliverables are governed by individual agreed service packages.
+      </div>
+      <div style="text-align: right;">
+        <div style="font-weight: 700; color: var(--text-primary);">Authorised Signatory</div>
+        <div style="margin-top: 4px; font-style: italic;">Community Hall Booking App System Generated</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

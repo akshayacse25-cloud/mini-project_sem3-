@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}Secure Checkout & Payment — Community Hall Booking App{% endblock %}
+
+{% block content %}
+<div style="background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 28px 0;">
+  <div style="max-width: 960px; margin: 0 auto; padding: 0 24px;">
+    <a href="{% url 'bookings:cart' %}" style="font-size: 0.85rem; color: var(--primary); font-weight: 600;">← Back to Event Cart</a>
+    <h1 style="font-size: 1.9rem; font-weight: 800; color: var(--text-primary); margin-top: 6px;">Secure Checkout & Payment</h1>
+  </div>
+</div>
+
+<div style="max-width: 960px; margin: 32px auto; padding: 0 24px;">
+  <!-- Simulation Notice Banner -->
+  <div style="background: rgba(16,185,129,0.1); border: 1.5px solid var(--success); border-radius: var(--radius-md); padding: 16px 20px; margin-bottom: 32px; display: flex; align-items: center; gap: 14px;">
+    <div style="font-size: 1.8rem;"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg></div>
+    <div>
+      <strong style="color: #065F46; font-size: 0.95rem;">Test Payment Mode Active</strong>
+      <p style="color: #047857; font-size: 0.85rem; margin-top: 2px;">
+        No real credit cards or financial transactions are executed. Clicking "Confirm & Generate Invoice" will simulate a successful payment and produce an official consolidated GST tax invoice.
+      </p>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 3fr 2fr; gap: 32px; align-items: start;">
+    <!-- Payment Form Simulation -->
+    <div class="card" style="padding: 28px;">
+      <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 20px;">Select Payment Method</h3>
+
+      <div style="display: flex; gap: 12px; margin-bottom: 24px;">
+        <label style="flex: 1; border: 2px solid var(--primary); background: rgba(15,118,110,0.06); padding: 14px; border-radius: var(--radius-md); cursor: pointer; text-align: center;">
+          <input type="radio" name="pay_method" checked style="display: none;">
+          <div style="font-size: 1.4rem;"><svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg></div>
+          <strong style="font-size: 0.88rem; color: var(--primary);">UPI / QR Code</strong>
+        </label>
+        <label style="flex: 1; border: 1px solid var(--border); padding: 14px; border-radius: var(--radius-md); cursor: pointer; text-align: center;">
+          <input type="radio" name="pay_method" style="display: none;">
+          <div style="font-size: 1.4rem;"><svg class="icon" aria-hidden="true"><use href="#i-card"></use></svg></div>
+          <strong style="font-size: 0.88rem; color: var(--text-secondary);">Cards (Credit/Debit)</strong>
+        </label>
+        <label style="flex: 1; border: 1px solid var(--border); padding: 14px; border-radius: var(--radius-md); cursor: pointer; text-align: center;">
+          <input type="radio" name="pay_method" style="display: none;">
+          <div style="font-size: 1.4rem;"><svg class="icon" aria-hidden="true"><use href="#i-bank"></use></svg></div>
+          <strong style="font-size: 0.88rem; color: var(--text-secondary);">Net Banking</strong>
+        </label>
+      </div>
+
+      <div style="background: var(--bg-secondary); border-radius: var(--radius-md); padding: 20px; margin-bottom: 24px;">
+        <div class="form-group">
+          <label class="form-label">Virtual Payment Address (VPA / UPI ID)</label>
+          <input type="text" class="form-control" value="customer@okhdfcbank" readonly style="background: var(--bg-card); font-family: monospace;">
+        </div>
+        <div style="font-size: 0.8rem; color: var(--text-muted);">
+          Instant payment verification and immediate booking confirmation.
+        </div>
+      </div>
+
+      <form method="post" action="{% url 'bookings:payment_success' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary btn-full btn-lg" style="font-size: 1.05rem;">
+          <svg class="icon" aria-hidden="true"><use href="#i-card"></use></svg> Pay Now (₹{{ grand_total|floatformat:0 }})
+        </button>
+      </form>
+    </div>
+
+    <!-- Order Summary Review -->
+    <div>
+      <div class="card" style="padding: 24px;">
+        <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; border-bottom: 1px solid var(--border-light); padding-bottom: 10px;">
+          Final Order Summary
+        </h4>
+
+        {% if hall_booking %}
+          <div style="margin-bottom: 16px;">
+            <div style="font-weight: 700; color: var(--text-primary);">{{ hall_booking.hall.name }}</div>
+            <div style="font-size: 0.8rem; color: var(--text-secondary);">
+              {{ hall_booking.event_date|date:"d M Y" }} • {{ hall_booking.guest_count }} guests
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.88rem; margin-top: 4px;">
+              <span style="color: var(--text-secondary);">Hall + 18% GST:</span>
+              <span>₹{{ hall_total|floatformat:0 }}</span>
+            </div>
+          </div>
+        {% endif %}
+
+        {% if cart_items %}
+          <div style="border-top: 1px solid var(--border-light); padding-top: 12px; margin-top: 12px;">
+            <div style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px;">
+              Accepted Vendor Services:
+            </div>
+            {% for item in cart_items %}
+              <div style="display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 4px;">
+                <span>{{ item.enquiry.vendor.business_name }}</span>
+                <span>₹{{ item.enquiry.quoted_price|floatformat:0 }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div style="border-top: 2px solid var(--border); padding-top: 16px; margin-top: 16px; display: flex; justify-content: space-between; align-items: baseline;">
+          <span style="font-size: 1.1rem; font-weight: 800;">Total Payable:</span>
+          <span style="font-size: 1.6rem; font-weight: 900; color: var(--primary);">₹{{ grand_total|floatformat:0 }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

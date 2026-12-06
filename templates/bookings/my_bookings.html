@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block title %}My Bookings — Community Hall Booking App{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Customer Menu</div>
+      <a href="{% url 'core:customer_dashboard' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg> Customer Dashboard</a>
+      <a href="{% url 'bookings:my_bookings' %}" class="sidebar-link active"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg> My Bookings</a>
+      <a href="{% url 'vendors:customer_enquiries' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg> Vendor Quotes</a>
+      <a href="{% url 'bookings:cart' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-cart"></use></svg> Event Cart</a>
+      <a href="{% url 'halls:saved' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg> Shortlisted Venues</a>
+      <a href="{% url 'accounts:match_preferences' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg> Match Preferences</a>
+      <a href="{% url 'accounts:profile_settings' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg> Profile Settings</a>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div style="margin-bottom: 28px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;">
+      <div>
+        <h1 style="font-size: 1.8rem; font-weight: 800; color: var(--text-primary); margin-bottom: 6px;">My Venue Bookings</h1>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;">Track status, manage invoices, or review details for your celebration venues</p>
+      </div>
+
+      <a href="{% url 'halls:list' %}" class="btn btn-primary">
+        + Book Another Venue
+      </a>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div style="display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap;">
+      <a href="{% url 'bookings:my_bookings' %}" class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-secondary{% endif %}">
+        All Bookings
+      </a>
+      <a href="{% url 'bookings:my_bookings' %}?status=pending" class="btn btn-sm {% if status_filter == 'pending' %}btn-primary{% else %}btn-secondary{% endif %}">
+        Pending
+      </a>
+      <a href="{% url 'bookings:my_bookings' %}?status=approved" class="btn btn-sm {% if status_filter == 'approved' %}btn-primary{% else %}btn-secondary{% endif %}">
+        <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Approved
+      </a>
+      <a href="{% url 'bookings:my_bookings' %}?status=completed" class="btn btn-sm {% if status_filter == 'completed' %}btn-primary{% else %}btn-secondary{% endif %}">
+        <svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg> Completed
+      </a>
+      <a href="{% url 'bookings:my_bookings' %}?status=cancelled" class="btn btn-sm {% if status_filter == 'cancelled' %}btn-primary{% else %}btn-secondary{% endif %}">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg> Cancelled
+      </a>
+    </div>
+
+    <div class="card">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Booking ID</th>
+              <th>Venue Name & Location</th>
+              <th>Event Date & Slot</th>
+              <th>Guest Count</th>
+              <th>Total Amount</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in bookings %}
+              <tr>
+                <td>
+                  <strong>#BK-{{ b.id }}</strong>
+                  <div style="font-size: 0.75rem; color: var(--text-muted);">{{ b.created_at|date:"d M Y" }}</div>
+                </td>
+                <td>
+                  <strong>{{ b.hall.name }}</strong>
+                  <div style="font-size: 0.8rem; color: var(--text-secondary);"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg> {{ b.hall.location.city }}</div>
+                </td>
+                <td>
+                  <strong>{{ b.event_date|date:"d M Y" }}</strong>
+                  <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: capitalize;">{{ b.get_event_type_display }} • {{ b.get_slot_display }}</div>
+                </td>
+                <td>{{ b.guest_count }} Guests</td>
+                <td>
+                  <strong style="color: var(--primary);">₹{{ b.total_amount|floatformat:0 }}</strong>
+                  <div style="font-size: 0.75rem; color: var(--text-muted);">incl. 18% GST</div>
+                </td>
+                <td>
+                  {% if b.status == 'approved' %}
+                    <span class="badge badge-success">Approved</span>
+                  {% elif b.status == 'pending' %}
+                    <span class="badge badge-warning">Pending Approval</span>
+                  {% elif b.status == 'completed' %}
+                    <span class="badge badge-info">Completed</span>
+                  {% elif b.status == 'rejected' %}
+                    <span class="badge badge-danger">Rejected</span>
+                  {% elif b.status == 'cancelled' %}
+                    <span class="badge badge-secondary">Cancelled</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <div style="display: flex; gap: 6px;">
+                    <a href="{% url 'bookings:detail' pk=b.pk %}" class="btn btn-secondary btn-sm">
+                      Details
+                    </a>
+                    {% if b.status == 'approved' %}
+                      {% if b.invoice %}
+                        <a href="{% url 'bookings:invoice' pk=b.invoice.pk %}" class="btn btn-primary btn-sm">
+                          Invoice
+                        </a>
+                      {% else %}
+                        <a href="{% url 'bookings:set_cart_booking' booking_id=b.id %}" class="btn btn-primary btn-sm">
+                          To Cart
+                        </a>
+                      {% endif %}
+                    {% endif %}
+                    {% if b.status == 'pending' or b.status == 'approved' %}
+                      <a href="{% url 'bookings:cancel' pk=b.pk %}" class="btn btn-outline btn-sm" onclick="return confirm('Are you sure you want to cancel this booking?')" style="color: var(--error); border-color: var(--error);">
+                        Cancel
+                      </a>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 48px; color: var(--text-secondary);">
+                  No bookings found in this filter category.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

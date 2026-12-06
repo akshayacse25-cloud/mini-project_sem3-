@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% block title %}Account Settings — Community Hall Booking App{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Navigation</div>
+      {% if user_role == 'customer' %}
+        <a href="{% url 'core:customer_dashboard' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg> Customer Dashboard</a>
+        <a href="{% url 'bookings:my_bookings' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg> My Bookings</a>
+        <a href="{% url 'halls:saved' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg> Shortlisted Venues</a>
+        <a href="{% url 'accounts:match_preferences' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg> Match Preferences</a>
+      {% elif user_role == 'vendor' %}
+        <a href="{% url 'vendors:dashboard' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg> Vendor Dashboard</a>
+        <a href="{% url 'vendors:my_services' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-box"></use></svg> My Service Packages</a>
+        <a href="{% url 'vendors:enquiries' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg> Enquiries & Quotations</a>
+      {% elif user_role == 'tenant_owner' or user_role == 'tenant_manager' %}
+        <a href="{% url 'core:tenant_dashboard' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg> Management Overview</a>
+        <a href="{% url 'core:tenant_halls' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-building"></use></svg> Manage Halls</a>
+        <a href="{% url 'core:tenant_locations' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg> Business Locations</a>
+        <a href="{% url 'bookings:tenant_bookings' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-clipboard"></use></svg> Booking Requests</a>
+      {% elif user_role == 'admin' %}
+        <a href="{% url 'core:admin_dashboard' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg> Administrator Console</a>
+      {% endif %}
+      <a href="{% url 'accounts:profile_settings' %}" class="sidebar-link active"><svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg> Profile Settings</a>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="main-content">
+    <div style="margin-bottom: 32px;">
+      <h1 style="font-size: 1.8rem; font-weight: 800; color: var(--text-primary); margin-bottom: 6px;">Profile & Account Settings</h1>
+      <p style="color: var(--text-secondary); font-size: 0.95rem;">Manage personal details, notification alerts, and security credentials</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px;">
+      <!-- Profile Information Card -->
+      <div class="card">
+        <div class="card-header">
+          <h3 style="font-size: 1.15rem; font-weight: 700;"><svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg> Personal Details</h3>
+        </div>
+        <div class="card-body">
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update_profile">
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">First Name</label>
+                {{ form.first_name }}
+              </div>
+              <div class="form-group">
+                <label class="form-label">Last Name</label>
+                {{ form.last_name }}
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Email Address</label>
+              {{ form.email }}
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Phone Number</label>
+                {{ form.phone }}
+              </div>
+              <div class="form-group">
+                <label class="form-label">City</label>
+                {{ form.city }}
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">State</label>
+              {{ form.state }}
+            </div>
+
+            <div style="margin: 20px 0; padding-top: 16px; border-top: 1px solid var(--border-light);">
+              <h4 style="font-size: 0.95rem; margin-bottom: 12px; color: var(--text-primary);">Notification Preferences</h4>
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.9rem;">
+                  {{ form.notification_email }}
+                  <span>Receive Email updates for bookings, quotes, and messages</span>
+                </label>
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.9rem;">
+                  {{ form.notification_sms }}
+                  <span>Receive SMS notifications for immediate status alerts</span>
+                </label>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="margin-top: 8px;">
+              Save Profile Changes
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Password Change Card -->
+      <div class="card">
+        <div class="card-header">
+          <h3 style="font-size: 1.15rem; font-weight: 700;"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg> Security & Password</h3>
+        </div>
+        <div class="card-body">
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="change_password">
+
+            <div class="form-group">
+              <label class="form-label">Current Password</label>
+              <input type="password" name="old_password" class="form-control" placeholder="••••••••" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">New Password</label>
+              <input type="password" name="new_password1" class="form-control" placeholder="••••••••" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Confirm New Password</label>
+              <input type="password" name="new_password2" class="form-control" placeholder="••••••••" required>
+            </div>
+
+            {% if password_form.errors %}
+              <div class="alert alert-danger" style="font-size: 0.85rem; padding: 10px 14px;">
+                {% for field in password_form %}
+                  {% for error in field.errors %}
+                    <p>{{ error }}</p>
+                  {% endfor %}
+                {% endfor %}
+                {% for error in password_form.non_field_errors %}
+                  <p>{{ error }}</p>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            <button type="submit" class="btn btn-secondary">
+              Update Password
+            </button>
+          </form>
+
+          <div style="margin-top: 32px; padding: 16px; background: var(--bg-secondary); border-radius: var(--radius-md); border: 1px solid var(--border);">
+            <div style="font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; color: var(--text-primary);">Role Status:</div>
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <span style="font-size: 0.9rem; color: var(--text-secondary); text-transform: capitalize;">{{ user_role }}</span>
+              <span class="badge badge-success">Active & Verified</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

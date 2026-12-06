@@ -1,0 +1,239 @@
+{% extends 'base.html' %}
+{% block title %}Platform Administrator Console — Community Hall Booking App{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Platform Administration</div>
+      <a href="{% url 'core:admin_dashboard' %}" class="sidebar-link active"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg> Master Console</a>
+      <a href="{% url 'halls:list' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg> Browse All Venues</a>
+      <a href="{% url 'accounts:profile_settings' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg> Account Settings</a>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div style="margin-bottom: 32px;">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <h1 style="font-size: 1.8rem; font-weight: 800; color: var(--text-primary);">Platform Administrator Console</h1>
+        <span class="badge badge-primary">Superuser Access</span>
+      </div>
+      <p style="color: var(--text-secondary); font-size: 0.95rem; margin-top: 4px;">
+        High-level oversight of registered tenant organisations, platform MRR, and account compliance governance
+      </p>
+    </div>
+
+    <!-- Platform Analytics Stat Cards -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 40px;">
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-success"><svg class="icon" aria-hidden="true"><use href="#i-building"></use></svg></div>
+        <div>
+          <div class="stat-label">Active Organisations</div>
+          <div class="stat-value">{{ active_tenants }}</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-warning"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg></div>
+        <div>
+          <div class="stat-label">Suspended Organisations</div>
+          <div class="stat-value" style="color: var(--error);">{{ suspended_tenants }}</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-primary"><svg class="icon" aria-hidden="true"><use href="#i-building"></use></svg></div>
+        <div>
+          <div class="stat-label">Total Published Halls</div>
+          <div class="stat-value">{{ published_halls }}</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-info"><svg class="icon" aria-hidden="true"><use href="#i-gem"></use></svg></div>
+        <div>
+          <div class="stat-label">Platform MRR</div>
+          <div class="stat-value" style="font-size: 1.5rem; color: var(--primary);">₹{{ mrr|floatformat:0 }} <span style="font-size: 0.75rem; font-weight: 400; color: var(--text-muted);">/mo</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tenant Organisation Management Table -->
+    <div class="card" style="margin-bottom: 48px;">
+      <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="font-size: 1.2rem; font-weight: 700;">Tenant Organisation Directory</h3>
+        <span class="badge badge-secondary">{{ organisations.count }} Total Organisations</span>
+      </div>
+
+      <div class="card-body" style="padding: 0;">
+        <div class="table-wrapper" style="border: none; border-radius: 0;">
+          <table>
+            <thead>
+              <tr>
+                <th>Organisation Name</th>
+                <th>Owner Details</th>
+                <th>Plan Tier</th>
+                <th>Halls Registered</th>
+                <th>Account Status</th>
+                <th>Suspension Details</th>
+                <th>Admin Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for org in organisations %}
+                <tr {% if org.status == 'suspended' %}style="background: rgba(239,68,68,0.04);"{% endif %}>
+                  <td>
+                    <strong>{{ org.name }}</strong>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">{{ org.email }} • {{ org.phone }}</div>
+                  </td>
+                  <td>
+                    <div>{{ org.owner.get_full_name|default:org.owner.username }}</div>
+                    <div style="font-size: 0.78rem; color: var(--text-secondary);">{{ org.owner.email }}</div>
+                  </td>
+                  <td>
+                    <span class="badge badge-primary" style="text-transform: capitalize;">{{ org.plan }}</span>
+                  </td>
+                  <td>
+                    <strong>{{ org.halls_count }} Halls</strong>
+                  </td>
+                  <td>
+                    {% if org.status == 'active' %}
+                      <span class="badge badge-success">Active</span>
+                    {% elif org.status == 'suspended' %}
+                      <span class="badge badge-danger">SUSPENDED</span>
+                    {% else %}
+                      <span class="badge badge-secondary">{{ org.status|title }}</span>
+                    {% endif %}
+                  </td>
+                  <td style="max-width: 220px; font-size: 0.82rem; color: var(--text-secondary);">
+                    {% if org.status == 'suspended' %}
+                      <span style="color: var(--error);">{{ org.suspension_reason }}</span>
+                    {% else %}
+                      <span style="color: var(--text-muted);">In good standing</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if org.status == 'active' %}
+                      <button type="button" class="btn btn-danger btn-sm" onclick="openSuspendModal({{ org.id }}, '{{ org.name|escapejs }}')">
+                        Suspend
+                      </button>
+                    {% else %}
+                      <form method="post" action="{% url 'core:admin_toggle_tenant' pk=org.pk %}" style="display: inline;">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="reactivate">
+                        <button type="submit" class="btn btn-success btn-sm" onclick="return confirm('Reactivate organisation {{ org.name|escapejs }}?')">
+                          Reactivate
+                        </button>
+                      </form>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subscription Plans Showcase -->
+    <div style="margin-top: 48px;">
+      <div style="text-align: center; margin-bottom: 32px;">
+        <span class="badge badge-primary" style="margin-bottom: 8px;">SaaS Tiering</span>
+        <h2 style="font-size: 1.8rem; font-weight: 800; color: var(--text-primary);">Platform Subscription Plans</h2>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;">
+          Tiered SaaS subscriptions available to commercial venue owners and hospitality chains
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 24px;">
+        <!-- Starter Plan -->
+        <div class="card" style="padding: 32px; border-radius: var(--radius-xl); text-align: center; border-top: 4px solid var(--text-muted);">
+          <div style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px;">Starter Tier</div>
+          <div style="font-size: 2.2rem; font-weight: 900; color: var(--text-primary); margin-bottom: 4px;">₹4,999<span style="font-size: 0.9rem; font-weight: 400; color: var(--text-muted);">/month</span></div>
+          <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 24px;">For single standalone banquet halls & family venues</p>
+          <ul style="text-align: left; font-size: 0.88rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px;">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Up to 2 Hall Listings</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Standard Customer Booking Requests</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> 1 Branch Location</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Basic Email Notifications</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> 18% GST Automated Invoicing</li>
+          </ul>
+          <span class="btn btn-secondary btn-full" style="cursor: default;">Included Plan Tier</span>
+        </div>
+
+        <!-- Professional Plan -->
+        <div class="card" style="padding: 32px; border-radius: var(--radius-xl); text-align: center; border-top: 4px solid var(--primary); box-shadow: var(--shadow-md);">
+          <span class="badge badge-primary" style="margin-bottom: 8px;">MOST POPULAR</span>
+          <div style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--primary); margin-bottom: 8px;">Professional Tier</div>
+          <div style="font-size: 2.2rem; font-weight: 900; color: var(--primary); margin-bottom: 4px;">₹12,999<span style="font-size: 0.9rem; font-weight: 400; color: var(--text-muted);">/month</span></div>
+          <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 24px;">For regional hotel brands & convention hubs</p>
+          <ul style="text-align: left; font-size: 0.88rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px;">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Up to 10 Hall Listings</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Multi-Branch Location Support (Up to 5)</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Delegated Tenant Manager Accounts</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Priority Placement in Search & Recommendation</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Direct Integration with Local Vendor Network</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Priority WhatsApp & Phone Support</li>
+          </ul>
+          <span class="btn btn-primary btn-full" style="cursor: default;">Recommended Tier</span>
+        </div>
+
+        <!-- Enterprise Plan -->
+        <div class="card" style="padding: 32px; border-radius: var(--radius-xl); text-align: center; border-top: 4px solid var(--accent);">
+          <div style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--accent); margin-bottom: 8px;">Enterprise Tier</div>
+          <div style="font-size: 2.2rem; font-weight: 900; color: var(--text-primary); margin-bottom: 4px;">₹29,999<span style="font-size: 0.9rem; font-weight: 400; color: var(--text-muted);">/month</span></div>
+          <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 24px;">For pan-India 5-star hotel chains & venues</p>
+          <ul style="text-align: left; font-size: 0.88rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px;">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Unlimited Hall & Palace Listings</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Nationwide Multi-City Branches</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Unlimited Manager & Staff Accounts</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Custom White-label Invoicing & Branding</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Dedicated Key Account Manager</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> 99.9% Uptime SLA & Custom API Integrations</li>
+          </ul>
+          <span class="btn btn-secondary btn-full" style="cursor: default;">Contact Sales</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Suspend Modal -->
+<div id="suspendModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title" id="suspendModalTitle">Suspend Organisation</h3>
+      <button type="button" class="modal-close" data-modal-close><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
+    </div>
+    <form id="suspendForm" method="post" action="">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="suspend">
+      <div class="card-body" style="padding: 0;">
+        <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 16px;">
+          Suspending this organisation will temporarily hide its halls from customer discovery and disable public bookings.
+        </p>
+
+        <div class="form-group">
+          <label class="form-label">Suspension Reason / Compliance Audit Note *</label>
+          <textarea name="reason" class="form-control" rows="3" required placeholder="e.g. Failure to comply with safety inspection requirements or customer refund dispute..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
+          <button type="submit" class="btn btn-danger">Confirm Suspension</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openSuspendModal(orgId, orgName) {
+  const form = document.getElementById('suspendForm');
+  form.action = `/dashboard/admin/tenants/${orgId}/toggle/`;
+  document.getElementById('suspendModalTitle').textContent = `Suspend: ${orgName}`;
+  document.getElementById('suspendModal').classList.add('active');
+}
+</script>
+{% endblock %}
+

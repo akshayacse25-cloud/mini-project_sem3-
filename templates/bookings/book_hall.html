@@ -1,0 +1,403 @@
+{% extends 'base.html' %}
+{% block title %}Request Booking — {{ hall.name }}{% endblock %}
+
+{% block content %}
+<div style="background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 24px 0;">
+  <div style="max-width: 1040px; margin: 0 auto; padding: 0 24px;">
+    <a href="{% url 'halls:detail' pk=hall.pk %}" style="font-size: 0.85rem; color: var(--primary); font-weight: 600;">← Back to {{ hall.name }} Details</a>
+    <h1 style="font-size: 1.8rem; font-weight: 800; color: var(--text-primary); margin-top: 6px;">Request Venue Booking</h1>
+  </div>
+</div>
+
+<div style="max-width: 1040px; margin: 32px auto; padding: 0 24px;">
+
+  <!-- Interactive Monthly Availability Calendar -->
+  <div class="card" style="padding: 24px; margin-bottom: 32px; border-radius: var(--radius-xl); box-shadow: var(--shadow-sm);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+      <div>
+        <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 2px;">
+          <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg> Hall Availability Calendar
+        </h3>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0;">
+          Select any available date to prefill your celebration schedule. A {{ maintenance_buffer_minutes }}-minute cleaning buffer is enforced between consecutive events.
+        </p>
+      </div>
+
+      <!-- Month Navigation Controls -->
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <a href="?month={{ prev_month }}&year={{ prev_year }}" class="btn btn-secondary btn-sm" title="Previous Month">
+          ← {{ prev_month }}/{{ prev_year }}
+        </a>
+        <span style="font-size: 1rem; font-weight: 800; color: var(--text-primary); min-width: 140px; text-align: center;">
+          {{ month_name }} {{ cal_year }}
+        </span>
+        <a href="?month={{ next_month }}&year={{ next_year }}" class="btn btn-secondary btn-sm" title="Next Month">
+          {{ next_month }}/{{ next_year }} →
+        </a>
+      </div>
+    </div>
+
+    <!-- Calendar Legend -->
+    <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; font-size: 0.8rem; padding: 10px 14px; background: var(--bg-secondary); border-radius: var(--radius-md);">
+      <span style="font-weight: 700; color: var(--text-secondary);">Legend:</span>
+      <span style="display: flex; align-items: center; gap: 6px;">
+        <span style="width: 12px; height: 12px; border-radius: 3px; background: #10B981; display: inline-block;"></span>
+        <span>Available</span>
+      </span>
+      <span style="display: flex; align-items: center; gap: 6px;">
+        <span style="width: 12px; height: 12px; border-radius: 3px; background: #F59E0B; display: inline-block;"></span>
+        <span>Partially Booked</span>
+      </span>
+      <span style="display: flex; align-items: center; gap: 6px;">
+        <span style="width: 12px; height: 12px; border-radius: 3px; background: var(--border); display: inline-block;"></span>
+        <span>Fully Booked</span>
+      </span>
+      <span style="display: flex; align-items: center; gap: 6px;">
+        <span style="width: 12px; height: 12px; border-radius: 3px; background: var(--primary); display: inline-block;"></span>
+        <span>Selected Date</span>
+      </span>
+    </div>
+
+    <!-- Calendar Grid Table -->
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: separate; border-spacing: 6px; text-align: center; table-layout: fixed;">
+        <thead>
+          <tr style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
+            <th style="padding: 6px;">Mon</th>
+            <th style="padding: 6px;">Tue</th>
+            <th style="padding: 6px;">Wed</th>
+            <th style="padding: 6px;">Thu</th>
+            <th style="padding: 6px;">Fri</th>
+            <th style="padding: 6px;">Sat</th>
+            <th style="padding: 6px;">Sun</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for week in calendar_weeks %}
+            <tr>
+              {% for day in week %}
+                {% if day is None %}
+                  <td style="padding: 10px; background: transparent; border: none;"></td>
+                {% else %}
+                  <td style="padding: 0;">
+                    {% if day.is_past %}
+                      <div style="padding: 12px 6px; border-radius: var(--radius-md); background: var(--bg-secondary); opacity: 0.45; cursor: not-allowed; font-size: 0.9rem; color: var(--text-muted);">
+                        <div>{{ day.day }}</div>
+                        <div style="font-size: 0.68rem; margin-top: 2px;">Past</div>
+                      </div>
+                    {% elif day.status == 'booked' %}
+                      <div style="padding: 12px 6px; border-radius: var(--radius-md); background: rgba(100, 116, 139, 0.15); border: 1px solid var(--border); cursor: not-allowed; font-size: 0.9rem; color: var(--text-muted);" title="Fully reserved for all slots">
+                        <div style="font-weight: 700;">{{ day.day }}</div>
+                        <div style="font-size: 0.68rem; margin-top: 2px; color: #EF4444; font-weight: 600;">Booked</div>
+                      </div>
+                    {% elif day.status == 'partial' %}
+                      <button type="button" class="cal-day-btn" data-date="{{ day.date_str }}" onclick="selectCalendarDate('{{ day.date_str }}')" style="width: 100%; border: 1px solid #F59E0B; background: rgba(245, 158, 11, 0.1); border-radius: var(--radius-md); padding: 12px 6px; cursor: pointer; color: var(--text-primary); transition: all 0.15s ease;" title="Partially available. Click to select.">
+                        <div style="font-weight: 800;">{{ day.day }}</div>
+                        <div style="font-size: 0.68rem; color: #D97706; font-weight: 700; margin-top: 2px;">Partial</div>
+                      </button>
+                    {% else %}
+                      <button type="button" class="cal-day-btn" data-date="{{ day.date_str }}" onclick="selectCalendarDate('{{ day.date_str }}')" style="width: 100%; border: 1px solid rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.08); border-radius: var(--radius-md); padding: 12px 6px; cursor: pointer; color: var(--text-primary); transition: all 0.15s ease;" title="Fully available. Click to select.">
+                        <div style="font-weight: 800;">{{ day.day }}</div>
+                        <div style="font-size: 0.68rem; color: #059669; font-weight: 700; margin-top: 2px;">Available</div>
+                      </button>
+                    {% endif %}
+                  </td>
+                {% endif %}
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Selected Date Slot Availability Callout -->
+    <div id="selected_date_banner" style="display: none; margin-top: 18px; padding: 14px 18px; background: rgba(15, 118, 110, 0.08); border: 1px solid var(--primary-light); border-radius: var(--radius-md);">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <span style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--primary);">Selected Date:</span>
+          <strong id="banner_date_text" style="font-size: 1rem; color: var(--text-primary); margin-left: 6px;"></strong>
+        </div>
+        <div id="banner_slots_pills" style="display: flex; gap: 8px; flex-wrap: wrap;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 3fr 2fr; gap: 32px; align-items: start;">
+    <!-- Booking Request Form -->
+    <div class="card" style="padding: 28px;">
+      <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 20px;">Celebration & Schedule Details</h3>
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger" style="margin-bottom: 20px;">
+          {% for err in form.non_field_errors %}
+            <div>{{ err }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" id="bookingForm">
+        {% csrf_token %}
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="id_event_date">Event Date *</label>
+            {{ form.event_date }}
+            {% if form.event_date.errors %}<div class="form-error">{{ form.event_date.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="id_event_type">Event Type *</label>
+            {{ form.event_type }}
+            {% if form.event_type.errors %}<div class="form-error">{{ form.event_type.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="booking_slot">Booking Slot *</label>
+            {{ form.slot }}
+            {% if form.slot.errors %}<div class="form-error">{{ form.slot.errors.0 }}</div>{% endif %}
+            <div id="slot_conflict_notice" style="display: none; font-size: 0.75rem; color: #EF4444; margin-top: 4px; font-weight: 600;"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="id_guest_count">Expected Guests *</label>
+            {{ form.guest_count }}
+            <span style="font-size: 0.75rem; color: var(--text-muted);">Hall capacity: {{ hall.capacity_min }}–{{ hall.capacity_max }}</span>
+            {% if form.guest_count.errors %}<div class="form-error">{{ form.guest_count.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div id="hourlyFieldsRow" class="form-row" style="display: none;">
+          <div class="form-group">
+            <label class="form-label" for="id_start_time">Start Time (Hourly Slot) *</label>
+            {{ form.start_time }}
+            {% if form.start_time.errors %}<div class="form-error">{{ form.start_time.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="booking_hours">Estimated Hours *</label>
+            {{ form.hours }}
+            <span style="font-size: 0.75rem; color: var(--text-muted);">Hourly rate: ₹{{ hall.hourly_rate|floatformat:0 }} /hr</span>
+            {% if form.hours.errors %}<div class="form-error">{{ form.hours.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_special_requirements">Special Arrangements / Notes</label>
+          {{ form.special_requirements }}
+        </div>
+
+        <button type="submit" id="submitBookingBtn" class="btn btn-primary btn-full btn-lg" style="margin-top: 16px;">
+          Submit Booking Request
+        </button>
+
+        <p style="text-align: center; font-size: 0.8rem; color: var(--text-muted); margin-top: 12px;">
+          <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> No payment is deducted now. Booking request status will be Pending and is subject to venue manager approval.
+        </p>
+      </form>
+    </div>
+
+    <!-- Venue Summary & Dynamic Quote Card -->
+    <div>
+      <div class="card" style="padding: 24px; position: sticky; top: 80px;">
+        <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; border-bottom: 1px solid var(--border-light); padding-bottom: 12px;">
+          Selected Venue
+        </h4>
+
+        <div style="margin-bottom: 16px;">
+          <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--primary);">{{ hall.name }}</h3>
+          <div style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 2px;">
+            <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg> {{ hall.location.city }} • {{ hall.organisation.name }}
+          </div>
+        </div>
+
+        <!-- Tariff Table Preview -->
+        <div style="background: var(--bg-secondary); border-radius: var(--radius-md); padding: 16px; margin-bottom: 20px;">
+          <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px;">
+            Estimated Price Breakdown
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 6px;">
+            <span style="color: var(--text-secondary);">Base Hall Charge:</span>
+            <span id="disp_hall_charge" style="font-weight: 600;">₹{{ hall.base_price_weekday|floatformat:0 }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 6px;">
+            <span style="color: var(--text-secondary);">Cleaning & Sanitizing:</span>
+            <span>₹{{ hall.cleaning_fee|floatformat:0 }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 6px;">
+            <span style="color: var(--text-secondary);">GST Amount (18%):</span>
+            <span id="disp_gst" style="font-weight: 600;">—</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 8px;">
+            <span style="color: var(--text-secondary);">Refundable Deposit:</span>
+            <span>₹{{ hall.security_deposit|floatformat:0 }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; border-top: 1.5px dashed var(--border); padding-top: 8px; font-size: 1.15rem; font-weight: 800; color: var(--text-primary);">
+            <span>Estimated Total:</span>
+            <span id="disp_grand_total" style="color: var(--primary);">—</span>
+          </div>
+        </div>
+
+        <div style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5;">
+          <strong>Included:</strong> Full access to hall amenities, power backup, standard lighting, and on-site support team.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const calendarDaysData = {{ calendar_days_json|safe }};
+const baseWeekday = {{ hall.base_price_weekday|default:0 }};
+const baseWeekend = {{ hall.base_price_weekend|default:0 }};
+const hourlyRate = {{ hall.hourly_rate|default:0 }};
+const cleaningFee = {{ hall.cleaning_fee|default:0 }};
+const securityDeposit = {{ hall.security_deposit|default:0 }};
+
+function selectCalendarDate(dateStr) {
+  const dateInput = document.getElementById('id_event_date');
+  if (dateInput) {
+    dateInput.value = dateStr;
+    dateInput.dispatchEvent(new Event('change'));
+  }
+  highlightSelectedDate(dateStr);
+  updateDateSlotBanner(dateStr);
+}
+
+function highlightSelectedDate(dateStr) {
+  document.querySelectorAll('.cal-day-btn').forEach(btn => {
+    if (btn.dataset.date === dateStr) {
+      btn.style.background = 'var(--primary)';
+      btn.style.color = '#ffffff';
+      btn.style.borderColor = 'var(--primary)';
+      const subText = btn.querySelector('div:last-child');
+      if (subText) subText.style.color = '#ffffff';
+    } else {
+      const dayData = calendarDaysData[btn.dataset.date];
+      if (dayData && dayData.status === 'partial') {
+        btn.style.background = 'rgba(245, 158, 11, 0.1)';
+        btn.style.color = 'var(--text-primary)';
+        btn.style.borderColor = '#F59E0B';
+        const sub = btn.querySelector('div:last-child');
+        if (sub) sub.style.color = '#D97706';
+      } else {
+        btn.style.background = 'rgba(16, 185, 129, 0.08)';
+        btn.style.color = 'var(--text-primary)';
+        btn.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+        const sub = btn.querySelector('div:last-child');
+        if (sub) sub.style.color = '#059669';
+      }
+    }
+  });
+}
+
+function updateDateSlotBanner(dateStr) {
+  const banner = document.getElementById('selected_date_banner');
+  const bannerDateText = document.getElementById('banner_date_text');
+  const pillsContainer = document.getElementById('banner_slots_pills');
+  const slotSelect = document.getElementById('booking_slot');
+  const conflictNotice = document.getElementById('slot_conflict_notice');
+  const submitBtn = document.getElementById('submitBookingBtn');
+
+  const dayInfo = calendarDaysData[dateStr];
+  if (!dayInfo || dayInfo.is_past) {
+    banner.style.display = 'none';
+    return;
+  }
+
+  banner.style.display = 'block';
+  bannerDateText.textContent = dateStr;
+  pillsContainer.innerHTML = '';
+
+  const availSlots = dayInfo.available_slots || [];
+  const slotLabels = {
+    'full_day': 'Full Day (06:00–23:59)',
+    'morning': 'Morning (08:00–14:00)',
+    'evening': 'Evening (16:00–23:00)',
+    'hourly': 'Hourly Booking'
+  };
+
+  if (availSlots.length === 0) {
+    pillsContainer.innerHTML = '<span class="badge" style="background: #EF4444; color: white;">Fully Reserved</span>';
+    if (conflictNotice) {
+      conflictNotice.style.display = 'block';
+      conflictNotice.textContent = 'This date is completely booked. Please choose another date.';
+    }
+    if (submitBtn) submitBtn.disabled = true;
+  } else {
+    availSlots.forEach(s => {
+      const span = document.createElement('span');
+      span.className = 'badge';
+      span.style.background = '#10B981';
+      span.style.color = 'white';
+      span.textContent = '✓ ' + (slotLabels[s] || s);
+      pillsContainer.appendChild(span);
+    });
+
+    // Check currently selected slot
+    if (slotSelect) {
+      const curSlot = slotSelect.value;
+      if (!availSlots.includes(curSlot)) {
+        if (conflictNotice) {
+          conflictNotice.style.display = 'block';
+          conflictNotice.textContent = `Selected slot (${slotLabels[curSlot] || curSlot}) is not available on this date. Available: ${availSlots.map(s => slotLabels[s] || s).join(', ')}`;
+        }
+        if (submitBtn) submitBtn.disabled = true;
+      } else {
+        if (conflictNotice) conflictNotice.style.display = 'none';
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    }
+  }
+}
+
+function updatePriceCalculation() {
+  const dateInput = document.getElementById('id_event_date');
+  const slotSelect = document.getElementById('booking_slot');
+  const hoursInput = document.getElementById('booking_hours');
+  const hourlyRow = document.getElementById('hourlyFieldsRow');
+
+  if (slotSelect.value === 'hourly') {
+    hourlyRow.style.display = 'grid';
+  } else {
+    hourlyRow.style.display = 'none';
+  }
+
+  let hallCharge = baseWeekday;
+  if (dateInput && dateInput.value) {
+    const selectedDate = new Date(dateInput.value);
+    const day = selectedDate.getDay();
+    if (day === 0 || day === 5 || day === 6) { // Fri, Sat, Sun
+      hallCharge = baseWeekend;
+    }
+    highlightSelectedDate(dateInput.value);
+    updateDateSlotBanner(dateInput.value);
+  }
+
+  if (slotSelect.value === 'hourly' && hoursInput.value) {
+    const h = parseInt(hoursInput.value) || 1;
+    hallCharge = hourlyRate * h;
+  }
+
+  const taxable = hallCharge + cleaningFee;
+  const gst = taxable * 0.18;
+  const grandTotal = taxable + gst + securityDeposit;
+
+  document.getElementById('disp_hall_charge').textContent = '₹' + Math.round(hallCharge).toLocaleString('en-IN');
+  document.getElementById('disp_gst').textContent = '₹' + Math.round(gst).toLocaleString('en-IN');
+  document.getElementById('disp_grand_total').textContent = '₹' + Math.round(grandTotal).toLocaleString('en-IN');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const dateInput = document.getElementById('id_event_date');
+  const slotSelect = document.getElementById('booking_slot');
+  const hoursInput = document.getElementById('booking_hours');
+
+  if (dateInput) dateInput.addEventListener('change', updatePriceCalculation);
+  if (slotSelect) slotSelect.addEventListener('change', updatePriceCalculation);
+  if (hoursInput) hoursInput.addEventListener('input', updatePriceCalculation);
+
+  updatePriceCalculation();
+});
+</script>
+{% endblock %}
+
+

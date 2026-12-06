@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+{% block title %}Discover Event Venues & Halls — Community Hall Booking App{% endblock %}
+
+{% block content %}
+<div style="background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 32px 24px;">
+  <div style="max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;">
+    <div>
+      <span class="badge badge-primary" style="margin-bottom: 8px;">Explore Verified Spaces</span>
+      <h1 style="font-size: 2rem; font-weight: 800; color: var(--text-primary);">Event Venues & Banquet Halls</h1>
+      <p style="color: var(--text-secondary); font-size: 0.95rem; margin-top: 4px;">
+        Showing {{ total_count }} premier venues across India with verified ratings, transparent pricing & vendor integrations
+      </p>
+    </div>
+
+    <!-- Quick Sort Bar -->
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary);">Sort By:</label>
+      <form id="sortForm" method="get" style="margin: 0;">
+        <!-- Preserve existing query params -->
+        {% if search %}<input type="hidden" name="search" value="{{ search }}">{% endif %}
+        {% if city %}<input type="hidden" name="city" value="{{ city }}">{% endif %}
+        {% if hall_type %}<input type="hidden" name="hall_type" value="{{ hall_type }}">{% endif %}
+        {% if min_budget %}<input type="hidden" name="min_budget" value="{{ min_budget }}">{% endif %}
+        {% if max_budget %}<input type="hidden" name="max_budget" value="{{ max_budget }}">{% endif %}
+        {% if min_guests %}<input type="hidden" name="min_guests" value="{{ min_guests }}">{% endif %}
+        {% for a in amenities_selected %}
+          <input type="hidden" name="amenities" value="{{ a }}">
+        {% endfor %}
+
+        <select name="sort" class="form-control" style="padding: 8px 12px; font-size: 0.88rem; width: auto;" onchange="this.form.submit()">
+          <option value="recommended" {% if sort == 'recommended' %}selected{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg> Top Recommended</option>
+          <option value="rating" {% if sort == 'rating' %}selected{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg> Highest Rated</option>
+          <option value="price_low" {% if sort == 'price_low' %}selected{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-rupee"></use></svg> Price: Low to High</option>
+          <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-gem"></use></svg> Price: High to Low</option>
+          <option value="capacity" {% if sort == 'capacity' %}selected{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg> Largest Capacity</option>
+        </select>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div style="max-width: 1280px; margin: 32px auto; padding: 0 24px; display: grid; grid-template-columns: 280px 1fr; gap: 32px; align-items: start;">
+  <!-- Left Filter Sidebar -->
+  <aside class="card" style="padding: 24px; position: sticky; top: 80px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border-light); padding-bottom: 12px;">
+      <h3 style="font-size: 1.1rem; font-weight: 700;">Filter Venues</h3>
+      <a href="{% url 'halls:list' %}" style="font-size: 0.8rem; color: var(--primary); font-weight: 600;">Reset All</a>
+    </div>
+
+    <form method="get" action="{% url 'halls:list' %}">
+      <!-- Search Keyword -->
+      <div class="form-group">
+        <label class="form-label" style="font-size: 0.8rem;">Search Name or Area</label>
+        <input type="text" name="search" value="{{ search }}" class="form-control" placeholder="e.g. Imperial Ballroom, Bandra">
+      </div>
+
+      <!-- City Filter -->
+      <div class="form-group">
+        <label class="form-label" style="font-size: 0.8rem;">City</label>
+        <select name="city" class="form-control">
+          <option value="">All Cities</option>
+          {% for c in cities %}
+            <option value="{{ c }}" {% if city|lower == c|lower %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Hall Type -->
+      <div class="form-group">
+        <label class="form-label" style="font-size: 0.8rem;">Venue Classification</label>
+        <select name="hall_type" class="form-control">
+          <option value="">All Venue Types</option>
+          <option value="indoor" {% if hall_type == 'indoor' %}selected{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-building"></use></svg> Indoor Banquet</option>
+          <option value="outdoor" {% if hall_type == 'outdoor' %}selected{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-leaf"></use></svg> Open Lawn / Garden</option>
+          <option value="combined" {% if hall_type == 'combined' %}selected{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg> Combined Indoor + Lawn</option>
+        </select>
+      </div>
+
+      <!-- Expected Guests -->
+      <div class="form-group">
+        <label class="form-label" style="font-size: 0.8rem;">Min Guest Capacity</label>
+        <input type="number" name="min_guests" value="{{ min_guests }}" class="form-control" placeholder="e.g. 200">
+      </div>
+
+      <!-- Budget Range -->
+      <div class="form-group">
+        <label class="form-label" style="font-size: 0.8rem;">Budget Range (₹)</label>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <input type="number" name="min_budget" value="{{ min_budget }}" class="form-control" placeholder="Min ₹">
+          <input type="number" name="max_budget" value="{{ max_budget }}" class="form-control" placeholder="Max ₹">
+        </div>
+      </div>
+
+      <!-- Amenities -->
+      <div class="form-group">
+        <label class="form-label" style="font-size: 0.8rem; margin-bottom: 8px;">Key Amenities</label>
+        <div style="display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow-y: auto; padding-right: 4px;">
+          {% for am in all_amenities %}
+            <label style="font-size: 0.85rem; display: flex; align-items: center; gap: 8px; cursor: pointer;">
+              <input type="checkbox" name="amenities" value="{{ am.id }}" {% if am.id in amenities_selected %}checked{% endif %}>
+              <span>{{ am.name }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full" style="margin-top: 16px;">
+        Apply Filters
+      </button>
+    </form>
+  </aside>
+
+  <!-- Hall Cards Grid -->
+  <div>
+    {% if hall_items %}
+      <div class="halls-grid">
+        {% for item in hall_items %}
+          {% with hall=item.hall score=item.score explanation=item.explanation %}
+            <div class="card hall-card">
+              <!-- Card Image / Placeholder with Gradient and Badges -->
+              <div style="position: relative;">
+                <div class="hall-photo">
+                  <img src="{{ hall.primary_photo_url }}" alt="Representative stock photograph for {{ hall.name }}" onerror="this.onerror=null;this.src='/static/images/halls/fallback.webp';">
+                  <div class="hall-photo-scrim">
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="badge" style="background: rgba(0,0,0,0.55); color: white; backdrop-filter: blur(4px); font-size: 0.75rem; text-transform: uppercase;">
+                      {% if hall.hall_type == 'indoor' %}<svg class="icon" aria-hidden="true"><use href="#i-building"></use></svg> Indoor{% elif hall.hall_type == 'outdoor' %}<svg class="icon" aria-hidden="true"><use href="#i-leaf"></use></svg> Outdoor{% else %}<svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg> Combined{% endif %}
+                    </span>
+                    <button type="button" onclick="toggleSaveHall({{ hall.id }}, this)" style="background: rgba(0,0,0,0.5); border: none; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: white; font-size: 1.1rem; backdrop-filter: blur(4px);" title="Shortlist venue">
+                      <svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg>
+                    </button>
+                  </div>
+
+                  <div>
+                    <h3 style="font-size: 1.25rem; font-weight: 800; color: white; text-shadow: 0 2px 4px rgba(0,0,0,0.5); line-height: 1.2;">
+                      {{ hall.name }}
+                    </h3>
+                    <div style="font-size: 0.85rem; opacity: 0.9; margin-top: 2px;">
+                      <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg> {{ hall.location.name|default:hall.location.city }}
+                    </div>
+                  </div>
+                  </div>
+                </div>
+
+                <!-- Recommendation Pill Ribbon -->
+                <div style="position: absolute; bottom: -12px; left: 16px; right: 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 12px; display: flex; align-items: center; justify-content: space-between; box-shadow: var(--shadow-sm); z-index: 2;">
+                  <div class="rec-score" style="width: 100%;">
+                    <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-secondary);">Match:</span>
+                    <div class="rec-score-bar">
+                      <div class="rec-score-fill" data-score="{{ score }}" style="width: 0%;"></div>
+                    </div>
+                    <span class="rec-score-label">{{ score }}%</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card Body -->
+              <div class="hall-card-body" style="padding-top: 24px;">
+                <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ explanation }}">
+                  <svg class="icon" aria-hidden="true"><use href="#i-bulb"></use></svg> {{ explanation }}
+                </div>
+
+                <!-- Meta row: Capacity, Rating -->
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 12px;">
+                  <span><svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg> {{ hall.capacity_min }}–{{ hall.capacity_max }} Guests</span>
+                  <span class="hall-card-rating"><svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg> {{ hall.rating }} <span style="font-size: 0.75rem; color: var(--text-muted);">({{ hall.review_count }})</span></span>
+                </div>
+
+                <!-- Amenities Preview Badges -->
+                <div style="display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 16px;">
+                  {% for am in hall.amenities.all|slice:":3" %}
+                    <span class="amenity-badge" style="font-size: 0.72rem; padding: 2px 6px;">{{ am.name }}</span>
+                  {% endfor %}
+                  {% if hall.amenities.count > 3 %}
+                    <span class="amenity-badge" style="font-size: 0.72rem; padding: 2px 6px;">+{{ hall.amenities.count|add:"-3" }} more</span>
+                  {% endif %}
+                </div>
+
+                <!-- Price and Actions -->
+                <div style="border-top: 1px solid var(--border-light); padding-top: 14px; display: flex; justify-content: space-between; align-items: center;">
+                  <div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">Starting from</div>
+                    <div class="hall-card-price">
+                      ₹{{ hall.starting_price|floatformat:0 }} <span>/day</span>
+                    </div>
+                  </div>
+
+                  <a href="{% url 'halls:detail' pk=hall.pk %}" class="btn btn-primary btn-sm">
+                    View Details
+                  </a>
+                </div>
+
+                <!-- Compare Checkbox Footer -->
+                <div style="margin-top: 12px; padding-top: 8px; border-top: 1px dashed var(--border-light); display: flex; align-items: center; gap: 8px;">
+                  <input type="checkbox" id="comp_{{ hall.id }}" class="compare-checkbox" data-hall-id="{{ hall.id }}" data-hall-name="{{ hall.name }}" style="cursor: pointer;">
+                  <label for="comp_{{ hall.id }}" style="font-size: 0.8rem; color: var(--text-secondary); cursor: pointer;">
+                    Select to compare side-by-side
+                  </label>
+                </div>
+              </div>
+            </div>
+          {% endwith %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card" style="padding: 60px 24px; text-align: center;">
+        <div style="font-size: 3rem; margin-bottom: 16px;"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg></div>
+        <h3 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 8px;">No Venues Match Your Criteria</h3>
+        <p style="color: var(--text-secondary); max-width: 450px; margin: 0 auto 24px;">
+          Try expanding your guest count, adjusting the budget limit, or clearing specific amenities filters.
+        </p>
+        <a href="{% url 'halls:list' %}" class="btn btn-primary">Reset Filters</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+

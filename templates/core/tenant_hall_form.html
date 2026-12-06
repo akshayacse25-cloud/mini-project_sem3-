@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — {{ org.name }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Venue Management</div>
+      <a href="{% url 'core:tenant_dashboard' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg> Management Overview</a>
+      <a href="{% url 'core:tenant_halls' %}" class="sidebar-link active"><svg class="icon" aria-hidden="true"><use href="#i-building"></use></svg> Manage Halls</a>
+      <a href="{% url 'core:tenant_locations' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg> Business Locations</a>
+      <a href="{% url 'bookings:tenant_bookings' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-clipboard"></use></svg> Booking Requests</a>
+      <a href="{% url 'accounts:profile_settings' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg> Account Settings</a>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div style="margin-bottom: 32px;">
+      <a href="{% url 'core:tenant_halls' %}" style="font-size: 0.85rem; color: var(--primary); font-weight: 600;">← Back to Halls List</a>
+      <h1 style="font-size: 1.8rem; font-weight: 800; color: var(--text-primary); margin-top: 6px;">{{ title }}</h1>
+    </div>
+
+    <div class="card" style="max-width: 840px;">
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+
+          <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 16px; border-bottom: 1px solid var(--border-light); padding-bottom: 8px;">
+            Basic Identification & Classification
+          </h3>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Hall Name *</label>
+              {{ form.name }}
+              {% if form.name.errors %}<div class="form-error">{{ form.name.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+              <label class="form-label">Branch Location *</label>
+              {{ form.location }}
+              {% if form.location.errors %}<div class="form-error">{{ form.location.errors.0 }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Hall Classification *</label>
+              {{ form.hall_type }}
+            </div>
+            <div class="form-group">
+              <label class="form-label">Publication Status *</label>
+              {{ form.status }}
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Min Capacity (Guests) *</label>
+              {{ form.capacity_min }}
+            </div>
+            <div class="form-group">
+              <label class="form-label">Max Capacity (Guests) *</label>
+              {{ form.capacity_max }}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Supported Event Types (comma separated)</label>
+            {{ form.event_types }}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Full Venue Description</label>
+            {{ form.description }}
+          </div>
+
+          <h3 style="font-size: 1.15rem; font-weight: 700; margin: 28px 0 16px; border-bottom: 1px solid var(--border-light); padding-bottom: 8px;">
+            Tariffs & Additional Charges (INR)
+          </h3>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Weekday Base Tariff (Mon–Thu) *</label>
+              {{ form.base_price_weekday }}
+            </div>
+            <div class="form-group">
+              <label class="form-label">Weekend Base Tariff (Fri–Sun) *</label>
+              {{ form.base_price_weekend }}
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Hourly Slot Rate (Optional)</label>
+              {{ form.hourly_rate }}
+            </div>
+            <div class="form-group">
+              <label class="form-label">Sanitation & Cleaning Fee</label>
+              {{ form.cleaning_fee }}
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Refundable Security Deposit</label>
+              {{ form.security_deposit }}
+            </div>
+            <div class="form-group">
+              <label class="form-label">GST Rate % (Default 18%)</label>
+              {{ form.gst_rate }}
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Valet Parking Charge</label>
+              {{ form.parking_charge }}
+            </div>
+            <div class="form-group">
+              <label class="form-label">Generator / Power Backup Charge</label>
+              {{ form.generator_charge }}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Cancellation & Refund Policy</label>
+            {{ form.cancellation_policy }}
+          </div>
+
+          <h3 style="font-size: 1.15rem; font-weight: 700; margin: 28px 0 16px; border-bottom: 1px solid var(--border-light); padding-bottom: 8px;">
+            Included Amenities Checklist
+          </h3>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-bottom: 24px;">
+            {{ form.amenities }}
+          </div>
+
+          <div style="display: flex; gap: 12px; margin-top: 24px; border-top: 1px solid var(--border-light); padding-top: 20px;">
+            <button type="submit" class="btn btn-primary btn-lg">
+              Save Hall Configuration
+            </button>
+            <a href="{% url 'core:tenant_halls' %}" class="btn btn-secondary btn-lg">
+              Cancel
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

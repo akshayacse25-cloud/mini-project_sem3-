@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block title %}Business Locations & Branches — {{ org.name }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Venue Management</div>
+      <a href="{% url 'core:tenant_dashboard' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg> Management Overview</a>
+      <a href="{% url 'core:tenant_halls' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-building"></use></svg> Manage Halls</a>
+      <a href="{% url 'core:tenant_locations' %}" class="sidebar-link active"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg> Business Locations</a>
+      <a href="{% url 'bookings:tenant_bookings' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-clipboard"></use></svg> Booking Requests</a>
+      <a href="{% url 'accounts:profile_settings' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg> Account Settings</a>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div style="margin-bottom: 32px;">
+      <h1 style="font-size: 1.8rem; font-weight: 800; color: var(--text-primary); margin-bottom: 6px;">Business Locations & Branches</h1>
+      <p style="color: var(--text-secondary); font-size: 0.95rem;">Manage physical properties, campus hubs, and associate banquet halls to locations</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 32px; align-items: start;">
+      <!-- Existing Locations Table -->
+      <div class="card">
+        <div class="card-header">
+          <h3 style="font-size: 1.15rem; font-weight: 700;">Existing Property Branches ({{ locations.count }})</h3>
+        </div>
+        <div class="card-body" style="padding: 0;">
+          <div class="table-wrapper" style="border: none; border-radius: 0;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Branch Name</th>
+                  <th>Full Address</th>
+                  <th>City / State</th>
+                  <th>Halls Count</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for loc in locations %}
+                  <tr>
+                    <td><strong>{{ loc.name }}</strong></td>
+                    <td style="font-size: 0.85rem; color: var(--text-secondary); max-width: 200px;">
+                      {{ loc.address }} (PIN: {{ loc.pincode }})
+                    </td>
+                    <td>{{ loc.city }}, {{ loc.state }}</td>
+                    <td>
+                      <span class="badge badge-primary">{{ loc.halls_count }} Halls</span>
+                    </td>
+                    <td>
+                      {% if loc.is_active %}
+                        <span class="badge badge-success">Active</span>
+                      {% else %}
+                        <span class="badge badge-secondary">Inactive</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% empty %}
+                  <tr>
+                    <td colspan="5" style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                      No locations created yet. Add your first branch using the form on the right.
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add New Location Form -->
+      <div class="card" style="padding: 24px;">
+        <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 16px; border-bottom: 1px solid var(--border-light); padding-bottom: 8px;">
+          + Add New Branch
+        </h3>
+
+        <form method="post">
+          {% csrf_token %}
+
+          <div class="form-group">
+            <label class="form-label">Branch / Campus Name *</label>
+            {{ form.name }}
+            {% if form.name.errors %}<div class="form-error">{{ form.name.errors.0 }}</div>{% endif %}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Address *</label>
+            {{ form.address }}
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">City *</label>
+              {{ form.city }}
+            </div>
+            <div class="form-group">
+              <label class="form-label">State *</label>
+              {{ form.state }}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">PIN Code *</label>
+            {{ form.pincode }}
+          </div>
+
+          <div class="form-group">
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.88rem;">
+              {{ form.is_active }}
+              <span>Active for venue assignment</span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full" style="margin-top: 12px;">
+            Save Branch Location
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}Enquiry #{{ enquiry.id }} — {{ vendor.business_name }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Vendor Console</div>
+      <a href="{% url 'vendors:dashboard' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg> Dashboard Overview</a>
+      <a href="{% url 'vendors:my_services' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-box"></use></svg> My Service Packages</a>
+      <a href="{% url 'vendors:enquiries' %}" class="sidebar-link active"><svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg> Enquiries & Quotes</a>
+      <a href="{% url 'vendors:profile' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-building"></use></svg> Business Profile</a>
+      <a href="{% url 'accounts:profile_settings' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg> Account Settings</a>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div style="margin-bottom: 24px;">
+      <a href="{% url 'vendors:enquiries' %}" style="font-size: 0.85rem; color: var(--primary); font-weight: 600;">← Back to Enquiries</a>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+        <h1 style="font-size: 1.8rem; font-weight: 800; color: var(--text-primary);">Enquiry #{{ enquiry.id }}</h1>
+        <span class="badge {% if enquiry.status == 'accepted' or enquiry.status == 'booked' %}badge-success{% elif enquiry.status == 'quoted' %}badge-info{% else %}badge-warning{% endif %}" style="font-size: 0.85rem; padding: 6px 14px;">
+          Status: {{ enquiry.get_status_display }}
+        </span>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start;">
+      <!-- Client Requirements Card -->
+      <div class="card">
+        <div class="card-header">
+          <h3 style="font-size: 1.15rem; font-weight: 700;">Client & Event Requirements</h3>
+        </div>
+        <div class="card-body">
+          <div style="margin-bottom: 16px;">
+            <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Customer</div>
+            <div style="font-size: 1.05rem; font-weight: 700;">{{ enquiry.customer.get_full_name|default:enquiry.customer.username }}</div>
+            <div style="font-size: 0.88rem; color: var(--text-secondary);">Email: {{ enquiry.customer.email }}</div>
+          </div>
+
+          <div style="margin-bottom: 16px;">
+            <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Event Date</div>
+            <div style="font-size: 1.05rem; font-weight: 700; color: var(--primary);">{{ enquiry.event_date|date:"l, d F Y" }}</div>
+          </div>
+
+          {% if enquiry.hall %}
+            <div style="margin-bottom: 16px;">
+              <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Venue Location</div>
+              <div style="font-size: 1.05rem; font-weight: 700;">{{ enquiry.hall.name }}</div>
+              <div style="font-size: 0.88rem; color: var(--text-secondary);">{{ enquiry.hall.location.address }}, {{ enquiry.hall.location.city }}</div>
+            </div>
+          {% endif %}
+
+          {% if enquiry.package %}
+            <div style="margin-bottom: 16px;">
+              <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Selected Package</div>
+              <div style="font-size: 1.05rem; font-weight: 700;">{{ enquiry.package.title }}</div>
+              <div style="font-size: 0.88rem; color: var(--text-secondary);">Catalog Price: ₹{{ enquiry.package.price|floatformat:0 }} / {{ enquiry.package.get_pricing_unit_display }}</div>
+            </div>
+          {% endif %}
+
+          <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-light);">
+            <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px;">Client's Custom Notes</div>
+            <div style="background: var(--bg-secondary); padding: 14px; border-radius: var(--radius-sm); font-size: 0.92rem; line-height: 1.6; color: var(--text-primary);">
+              {{ enquiry.requirements|linebreaksbr }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quotation Form / Details Card -->
+      <div class="card">
+        <div class="card-header">
+          <h3 style="font-size: 1.15rem; font-weight: 700;"><svg class="icon" aria-hidden="true"><use href="#i-briefcase"></use></svg> Vendor Quotation</h3>
+        </div>
+        <div class="card-body">
+          {% if enquiry.status == 'accepted' or enquiry.status == 'booked' %}
+            <div class="alert alert-success" style="margin-bottom: 20px;">
+              <strong><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Quotation Accepted!</strong> Client has approved this quote. It is incorporated into their event cart & invoice.
+            </div>
+          {% endif %}
+
+          <form method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+              <label class="form-label">Quoted Total Price (₹) *</label>
+              {{ form.quoted_price }}
+              {% if form.quoted_price.errors %}<div class="form-error">{{ form.quoted_price.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Quotation Notes, Inclusions & Terms *</label>
+              {{ form.quotation_note }}
+              {% if form.quotation_note.errors %}<div class="form-error">{{ form.quotation_note.errors.0 }}</div>{% endif %}
+            </div>
+
+            {% if enquiry.quoted_at %}
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 16px;">
+                Last quoted on: {{ enquiry.quoted_at|date:"d M Y, H:i" }}
+              </div>
+            {% endif %}
+
+            <button type="submit" class="btn btn-primary btn-lg btn-full">
+              {% if enquiry.quoted_price %}Update Quotation{% else %}Submit Quotation to Client{% endif %}
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

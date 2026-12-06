@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% block title %}Compare Venues Side by Side — Community Hall Booking App{% endblock %}
+
+{% block content %}
+<div style="background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 32px 24px;">
+  <div style="max-width: 1280px; margin: 0 auto;">
+    <span class="badge badge-primary" style="margin-bottom: 8px;">Decision Matrix</span>
+    <h1 style="font-size: 2rem; font-weight: 800; color: var(--text-primary);">Side-by-Side Venue Comparison</h1>
+    <p style="color: var(--text-secondary); font-size: 0.95rem; margin-top: 4px;">
+      Evaluate capacity, transparent pricing, guest experience, amenities, and value advantages across venues.
+    </p>
+
+    <!-- Venue Switcher Form -->
+    <form method="get" action="{% url 'halls:compare' %}" style="display: flex; gap: 16px; margin-top: 24px; flex-wrap: wrap;">
+      <div style="flex: 1; min-width: 250px;">
+        <label class="form-label" style="font-size: 0.8rem;">Select Venue 1:</label>
+        <select name="h1" class="form-control" onchange="this.form.submit()">
+          {% for h in all_halls %}
+            <option value="{{ h.id }}" {% if h1 and h1.id == h.id %}selected{% endif %}>{{ h.name }} ({{ h.location.city }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div style="flex: 1; min-width: 250px;">
+        <label class="form-label" style="font-size: 0.8rem;">Select Venue 2:</label>
+        <select name="h2" class="form-control" onchange="this.form.submit()">
+          {% for h in all_halls %}
+            <option value="{{ h.id }}" {% if h2 and h2.id == h.id %}selected{% endif %}>{{ h.name }} ({{ h.location.city }})</option>
+          {% endfor %}
+        </select>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div style="max-width: 1280px; margin: 32px auto; padding: 0 24px;">
+  {% if h1 and h2 %}
+    <div class="card" style="border-radius: var(--radius-xl); overflow: hidden; box-shadow: var(--shadow-lg);">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr style="background: var(--bg-card);">
+              <th style="width: 26%; font-size: 0.95rem;">Feature / Metric</th>
+              <th style="width: 37%; font-size: 1.1rem; color: var(--primary);">
+                <img class="compare-photo" src="{{ h1.primary_photo_url }}" alt="Representative stock photograph for {{ h1.name }}" onerror="this.onerror=null;this.src='/static/images/halls/fallback.webp';">
+                <div style="font-size: 1.2rem; font-weight: 800;">{{ h1.name }}</div>
+                <div style="font-size: 0.8rem; font-weight: 400; color: var(--text-secondary); margin-top: 2px;">
+                  <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg> {{ h1.location.city }} • {{ h1.organisation.name }}
+                </div>
+                <a href="{% url 'bookings:book' hall_pk=h1.pk %}" class="btn btn-primary btn-sm" style="margin-top: 10px;">
+                  Book {{ h1.name }}
+                </a>
+              </th>
+              <th style="width: 37%; font-size: 1.1rem; color: var(--accent);">
+                <img class="compare-photo" src="{{ h2.primary_photo_url }}" alt="Representative stock photograph for {{ h2.name }}" onerror="this.onerror=null;this.src='/static/images/halls/fallback.webp';">
+                <div style="font-size: 1.2rem; font-weight: 800;">{{ h2.name }}</div>
+                <div style="font-size: 0.8rem; font-weight: 400; color: var(--text-secondary); margin-top: 2px;">
+                  <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg> {{ h2.location.city }} • {{ h2.organisation.name }}
+                </div>
+                <a href="{% url 'bookings:book' hall_pk=h2.pk %}" class="btn btn-primary btn-sm" style="margin-top: 10px; background: var(--accent);">
+                  Book {{ h2.name }}
+                </a>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Pricing Row -->
+            <tr>
+              <td><strong>Starting Base Price</strong></td>
+              <td>
+                <span style="font-size: 1.25rem; font-weight: 800; color: var(--text-primary);">₹{{ h1.starting_price|floatformat:0 }}</span>
+                {% if h1.starting_price < h2.starting_price %}
+                  <span class="badge badge-success" style="margin-left: 8px;"><svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg> Better Base Value</span>
+                {% endif %}
+              </td>
+              <td>
+                <span style="font-size: 1.25rem; font-weight: 800; color: var(--text-primary);">₹{{ h2.starting_price|floatformat:0 }}</span>
+                {% if h2.starting_price < h1.starting_price %}
+                  <span class="badge badge-success" style="margin-left: 8px;"><svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg> Better Base Value</span>
+                {% endif %}
+              </td>
+            </tr>
+
+            <!-- Weekend Rate -->
+            <tr>
+              <td><strong>Weekend Base Tariff</strong></td>
+              <td>₹{{ h1.base_price_weekend|floatformat:0 }}</td>
+              <td>₹{{ h2.base_price_weekend|floatformat:0 }}</td>
+            </tr>
+
+            <!-- Capacity Row -->
+            <tr>
+              <td><strong>Guest Capacity Range</strong></td>
+              <td>
+                <strong>{{ h1.capacity_min }} – {{ h1.capacity_max }} Guests</strong>
+                {% if h1.capacity_max > h2.capacity_max %}
+                  <span class="badge badge-primary" style="margin-left: 8px;">Larger Hall</span>
+                {% endif %}
+              </td>
+              <td>
+                <strong>{{ h2.capacity_min }} – {{ h2.capacity_max }} Guests</strong>
+                {% if h2.capacity_max > h1.capacity_max %}
+                  <span class="badge badge-primary" style="margin-left: 8px;">Larger Hall</span>
+                {% endif %}
+              </td>
+            </tr>
+
+            <!-- Venue Classification -->
+            <tr>
+              <td><strong>Venue Classification</strong></td>
+              <td style="text-transform: capitalize;">{{ h1.hall_type }} Hall</td>
+              <td style="text-transform: capitalize;">{{ h2.hall_type }} Hall</td>
+            </tr>
+
+            <!-- Rating & Reviews -->
+            <tr>
+              <td><strong>Customer Rating</strong></td>
+              <td>
+                <span style="color: var(--secondary); font-weight: 800;"><svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg> {{ h1.rating }} / 5.0</span>
+                <span style="color: var(--text-muted); font-size: 0.85rem;">({{ h1.review_count }} reviews)</span>
+                {% if h1.rating > h2.rating %}
+                  <span class="badge badge-warning" style="margin-left: 6px;">Top Rated</span>
+                {% endif %}
+              </td>
+              <td>
+                <span style="color: var(--secondary); font-weight: 800;"><svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg> {{ h2.rating }} / 5.0</span>
+                <span style="color: var(--text-muted); font-size: 0.85rem;">({{ h2.review_count }} reviews)</span>
+                {% if h2.rating > h1.rating %}
+                  <span class="badge badge-warning" style="margin-left: 6px;">Top Rated</span>
+                {% endif %}
+              </td>
+            </tr>
+
+            <!-- Additional Fees -->
+            <tr>
+              <td><strong>Sanitation & Cleaning</strong></td>
+              <td>₹{{ h1.cleaning_fee|floatformat:0 }}</td>
+              <td>₹{{ h2.cleaning_fee|floatformat:0 }}</td>
+            </tr>
+
+            <tr>
+              <td><strong>Security Deposit (Refundable)</strong></td>
+              <td>₹{{ h1.security_deposit|floatformat:0 }}</td>
+              <td>₹{{ h2.security_deposit|floatformat:0 }}</td>
+            </tr>
+
+            <!-- Amenities Comparison Matrix -->
+            <tr style="background: var(--bg-secondary);">
+              <td colspan="3" style="font-weight: 700; color: var(--text-primary); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.05em;">
+                <svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg> Amenities & Facility Checklist
+              </td>
+            </tr>
+
+            {% for item in comparison_amenities %}
+              <tr>
+                <td style="color: var(--text-secondary);">{{ item.name }}</td>
+                <td>
+                  {% if item.h1_has %}
+                    <span style="color: var(--success); font-weight: 700;"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Available</span>
+                  {% else %}
+                    <span style="color: var(--text-muted);"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg> Not included</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if item.h2_has %}
+                    <span style="color: var(--success); font-weight: 700;"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Available</span>
+                  {% else %}
+                    <span style="color: var(--text-muted);"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg> Not included</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="card" style="padding: 48px; text-align: center;">
+      <p style="color: var(--text-secondary); margin-bottom: 16px;">Please choose two published venues to begin side-by-side comparison.</p>
+      <a href="{% url 'halls:list' %}" class="btn btn-primary">Browse Venues</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+

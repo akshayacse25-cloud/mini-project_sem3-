@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Edit Review — {{ hall.name }} — Community Hall Booking App{% endblock %}
+
+{% block content %}
+<div style="background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 24px 0;">
+  <div style="max-width: 760px; margin: 0 auto; padding: 0 24px;">
+    <a href="{% url 'halls:detail' pk=hall.pk %}" style="font-size: 0.85rem; color: var(--primary); font-weight: 600;">← Back to {{ hall.name }}</a>
+    <h1 style="font-size: 1.8rem; font-weight: 800; color: var(--text-primary); margin-top: 6px;">Edit Your Review</h1>
+    <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 4px;">Update your star rating and feedback for {{ hall.name }}</p>
+  </div>
+</div>
+
+<div style="max-width: 760px; margin: 32px auto; padding: 0 24px;">
+  <div class="card" style="padding: 32px; border-radius: var(--radius-xl); box-shadow: var(--shadow-md);">
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label class="form-label" for="id_review_rating">Star Rating *</label>
+        {{ form.rating }}
+        {% if form.rating.errors %}<div class="form-error">{{ form.rating.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="id_review_title">Review Headline / Title</label>
+        {{ form.title }}
+        {% if form.title.errors %}<div class="form-error">{{ form.title.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="id_review_content">Your Feedback *</label>
+        {{ form.content }}
+        {% if form.content.errors %}<div class="form-error">{{ form.content.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div style="display: flex; gap: 12px; margin-top: 24px;">
+        <button type="submit" class="btn btn-primary btn-lg">
+          Update Review
+        </button>
+        <a href="{% url 'halls:detail' pk=hall.pk %}" class="btn btn-secondary btn-lg">
+          Cancel
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,169 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Community Hall Booking App — Venue Booking & Event Services{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  {% include 'includes/icon_sprite.html' %}
+
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-container" style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+      <div style="display: flex; align-items: center; gap: 24px;">
+        <a href="{% url 'core:homepage' %}" class="navbar-brand">
+          <svg class="icon" aria-hidden="true"><use href="#i-building"></use></svg> Community <span>Hall</span>
+        </a>
+        <nav class="nav-links" style="display: flex; gap: 12px; align-items: center;">
+          <a href="{% url 'halls:list' %}" class="nav-link {% if request.resolver_match.view_name == 'halls:list' %}active{% endif %}">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg> Browse Venues
+          </a>
+          {% if user.is_authenticated %}
+            {% if user_role == 'customer' %}
+              <a href="{% url 'bookings:my_bookings' %}" class="nav-link {% if 'bookings' in request.path %}active{% endif %}">
+                <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg> My Bookings
+              </a>
+              <a href="{% url 'halls:saved' %}" class="nav-link">
+                <svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg> Saved Venues
+              </a>
+            {% elif user_role == 'vendor' %}
+              <a href="{% url 'vendors:dashboard' %}" class="nav-link {% if 'vendors' in request.path %}active{% endif %}">
+                <svg class="icon" aria-hidden="true"><use href="#i-briefcase"></use></svg> Vendor Dashboard
+              </a>
+            {% elif user_role == 'tenant_owner' or user_role == 'tenant_manager' %}
+              <a href="{% url 'core:tenant_dashboard' %}" class="nav-link">
+                <svg class="icon" aria-hidden="true"><use href="#i-building"></use></svg> Venue Manager
+              </a>
+            {% elif user_role == 'admin' %}
+              <a href="{% url 'core:admin_dashboard' %}" class="nav-link">
+                <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg> Admin Console
+              </a>
+            {% endif %}
+          {% endif %}
+        </nav>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" class="theme-toggle" title="Toggle light or dark theme" type="button" aria-label="Toggle theme">
+          <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"></use></svg>
+          <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"></use></svg>
+        </button>
+
+        {% if user.is_authenticated %}
+          {% if user_role == 'customer' %}
+            <a href="{% url 'bookings:cart' %}" class="btn btn-secondary btn-sm" title="Event Cart">
+              <svg class="icon" aria-hidden="true"><use href="#i-cart"></use></svg> Cart
+            </a>
+          {% endif %}
+
+          <!-- Profile / Role badge -->
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <a href="{% url 'accounts:profile_settings' %}" class="btn btn-secondary btn-sm">
+              <svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg> {{ user.first_name|default:user.username }}
+              <span class="badge badge-primary" style="margin-left: 4px; text-transform: capitalize;">
+                {{ user_role|default:'User'|cut:'tenant_' }}
+              </span>
+            </a>
+            <a href="{% url 'accounts:logout' %}" class="btn btn-outline btn-sm" title="Log out">
+              Logout
+            </a>
+          </div>
+        {% else %}
+          <a href="{% url 'accounts:login' %}" class="nav-btn nav-btn-outline">
+            Sign In
+          </a>
+          <a href="{% url 'accounts:register_choice' %}" class="nav-btn nav-btn-primary">
+            Register
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <!-- Global Messages -->
+  {% if messages %}
+    <div style="max-width: 1280px; margin: 16px auto 0; padding: 0 24px;">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-auto-dismiss">
+          <span>{{ message }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Main Content -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Comparison Floating Bar -->
+  <div id="compare-bar" class="compare-bar" style="display:none;">
+    <span><svg class="icon" aria-hidden="true"><use href="#i-scale"></use></svg> Compare <strong id="compare-count">0</strong>/2 venues selected</span>
+    <button onclick="goCompare()" class="btn btn-primary btn-sm">Compare Now</button>
+    <button onclick="clearCompare()" class="btn btn-secondary btn-sm">Clear</button>
+  </div>
+
+  <!-- Footer -->
+  <footer style="background: var(--bg-card); border-top: 1px solid var(--border); padding: 48px 24px 24px; margin-top: 64px;">
+    <div style="max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px; margin-bottom: 40px;">
+      <div>
+        <div class="navbar-brand" style="margin-bottom: 12px;"><svg class="icon" aria-hidden="true"><use href="#i-building"></use></svg> Community <span>Hall</span></div>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6;">
+          India's leading venue booking & event vendor services platform. Connecting dream venues with exceptional celebration partners.
+        </p>
+      </div>
+
+      <div>
+        <h4 style="font-size: 0.95rem; margin-bottom: 16px; color: var(--text-primary);">Explore</h4>
+        <ul style="display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem;">
+          <li><a href="{% url 'halls:list' %}">Browse All Venues</a></li>
+          <li><a href="{% url 'halls:list' %}?city=Mumbai">Venues in Mumbai</a></li>
+          <li><a href="{% url 'halls:list' %}?city=Delhi">Venues in Delhi</a></li>
+          <li><a href="{% url 'halls:list' %}?city=Bangalore">Venues in Bangalore</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 style="font-size: 0.95rem; margin-bottom: 16px; color: var(--text-primary);">For Business</h4>
+        <ul style="display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem;">
+          <li><a href="{% url 'accounts:register_tenant_owner' %}">List Your Venue</a></li>
+          <li><a href="{% url 'accounts:register_vendor' %}">Join as Service Vendor</a></li>
+          <li><a href="{% url 'accounts:login' %}">Partner Sign In</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 style="font-size: 0.95rem; margin-bottom: 16px; color: var(--text-primary);">Pre-configured Accounts</h4>
+        <div style="background: var(--bg-secondary); padding: 12px; border-radius: var(--radius-sm); font-size: 0.8rem; color: var(--text-secondary);">
+          <p><strong>Admin:</strong> admin@hallbooking.com</p>
+          <p><strong>Owner:</strong> owner@grandpalace.com</p>
+          <p><strong>Customer:</strong> customer@example.com</p>
+          <p><strong>Vendor:</strong> vendor@royaldecor.com</p>
+          <p style="margin-top: 4px; font-weight: 600;">Pass: *Role*Pass123! or AdminPass123!</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="max-width: 1280px; margin: 0 auto; padding-top: 24px; border-top: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; font-size: 0.85rem; color: var(--text-muted);">
+      <div>© 2026 Community Hall Booking App. All rights reserved.</div>
+      <div style="display: flex; gap: 16px;">
+        <span>GST Rates applied at 18%</span>
+        <span>•</span>
+        <span>Verified Business Directory</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/main.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
+

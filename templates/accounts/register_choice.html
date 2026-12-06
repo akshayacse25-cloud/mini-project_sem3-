@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Join Community Hall Booking App — Choose Account Type{% endblock %}
+
+{% block content %}
+<div style="max-width: 1040px; margin: 40px auto; padding: 0 24px;">
+  <div style="text-align: center; margin-bottom: 48px;">
+    <span class="badge badge-primary" style="margin-bottom: 12px; font-size: 0.85rem; padding: 6px 14px;">Select Account Type</span>
+    <h1 style="font-size: 2.4rem; font-weight: 800; color: var(--text-primary); margin-bottom: 12px;">How will you use Community Hall Booking App?</h1>
+    <p style="color: var(--text-secondary); max-width: 580px; margin: 0 auto; font-size: 1.05rem;">
+      Whether planning a celebration, listing an event venue, or offering premium services, we have a custom experience for you.
+    </p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 28px;">
+    <!-- Customer Choice -->
+    <div class="card" style="padding: 32px 28px; text-align: center; border-radius: var(--radius-xl); display: flex; flex-direction: column; justify-content: space-between; border-top: 5px solid var(--primary);">
+      <div>
+        <div style="width: 72px; height: 72px; background: rgba(15,118,110,0.12); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; margin: 0 auto 20px;">
+          <svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg>
+        </div>
+        <h3 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 12px;">I'm an Event Host</h3>
+        <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; margin-bottom: 24px;">
+          Looking to discover dream wedding halls, banquets, and connect with top-rated decorators, photographers, and caterers.
+        </p>
+        <ul style="text-align: left; font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 28px; display: flex; flex-direction: column; gap: 8px;">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> AI-weighted venue recommendation</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Direct vendor enquiry & quotation</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Side-by-side venue comparisons</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Unified event cart & invoice</li>
+        </ul>
+      </div>
+      <a href="{% url 'accounts:register_customer' %}{% if next %}?next={{ next }}{% endif %}" class="btn btn-primary btn-full btn-lg">
+        Register as Customer
+      </a>
+    </div>
+
+    <!-- Vendor Choice -->
+    <div class="card" style="padding: 32px 28px; text-align: center; border-radius: var(--radius-xl); display: flex; flex-direction: column; justify-content: space-between; border-top: 5px solid var(--secondary);">
+      <div>
+        <div style="width: 72px; height: 72px; background: rgba(245,158,11,0.12); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; margin: 0 auto 20px;">
+          <svg class="icon" aria-hidden="true"><use href="#i-briefcase"></use></svg>
+        </div>
+        <h3 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 12px;">I'm a Service Vendor</h3>
+        <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; margin-bottom: 24px;">
+          Decorator, caterer, photographer, DJ or stylist looking to receive high-intent client enquiries linked with venues.
+        </p>
+        <ul style="text-align: left; font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 28px; display: flex; flex-direction: column; gap: 8px;">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Listed alongside premier venues</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Quotation & enquiry management</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Service packages showcase</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Direct customer event notifications</li>
+        </ul>
+      </div>
+      <a href="{% url 'accounts:register_vendor' %}" class="btn btn-secondary btn-full btn-lg" style="background: var(--secondary); color: white; border: none;">
+        Register as Vendor
+      </a>
+    </div>
+
+    <!-- Tenant Owner Choice -->
+    <div class="card" style="padding: 32px 28px; text-align: center; border-radius: var(--radius-xl); display: flex; flex-direction: column; justify-content: space-between; border-top: 5px solid var(--accent);">
+      <div>
+        <div style="width: 72px; height: 72px; background: rgba(236,72,153,0.12); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; margin: 0 auto 20px;">
+          <svg class="icon" aria-hidden="true"><use href="#i-building"></use></svg>
+        </div>
+        <h3 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 12px;">I'm a Venue Owner</h3>
+        <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; margin-bottom: 24px;">
+          Manage multiple halls, branches, capacity, weekday/weekend pricing, and streamline incoming booking requests.
+        </p>
+        <ul style="text-align: left; font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 28px; display: flex; flex-direction: column; gap: 8px;">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Multi-branch & hall management</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Real-time booking approval/rejection</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Manager delegation & access</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Custom pricing & GST breakdown</li>
+        </ul>
+      </div>
+      <a href="{% url 'accounts:register_tenant_owner' %}" class="btn btn-secondary btn-full btn-lg" style="border: 2px solid var(--accent); color: var(--accent);">
+        Register Venue Owner
+      </a>
+    </div>
+  </div>
+
+  <div style="text-align: center; margin-top: 40px; color: var(--text-secondary); font-size: 0.95rem;">
+    Already registered? <a href="{% url 'accounts:login' %}{% if next %}?next={{ next }}{% endif %}" style="font-weight: 700; color: var(--primary);">Sign in to your account</a>
+  </div>
+</div>
+{% endblock %}
+

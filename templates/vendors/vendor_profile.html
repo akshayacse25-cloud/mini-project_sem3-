@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Business Profile — {{ vendor.business_name }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Vendor Console</div>
+      <a href="{% url 'vendors:dashboard' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg> Dashboard Overview</a>
+      <a href="{% url 'vendors:my_services' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-box"></use></svg> My Service Packages</a>
+      <a href="{% url 'vendors:enquiries' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg> Enquiries & Quotes</a>
+      <a href="{% url 'vendors:profile' %}" class="sidebar-link active"><svg class="icon" aria-hidden="true"><use href="#i-building"></use></svg> Business Profile</a>
+      <a href="{% url 'accounts:profile_settings' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg> Account Settings</a>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div style="margin-bottom: 32px;">
+      <h1 style="font-size: 1.8rem; font-weight: 800; color: var(--text-primary); margin-bottom: 6px;">Vendor Business Profile</h1>
+      <p style="color: var(--text-secondary); font-size: 0.95rem;">Keep your public listing, service category, and contact information up-to-date</p>
+    </div>
+
+    <div class="card" style="max-width: 720px;">
+      <div class="card-header">
+        <h3 style="font-size: 1.15rem; font-weight: 700;"><svg class="icon" aria-hidden="true"><use href="#i-building"></use></svg> Business Details</h3>
+      </div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Brand / Business Name</label>
+              {{ form.business_name }}
+            </div>
+            <div class="form-group">
+              <label class="form-label">Category</label>
+              {{ form.category }}
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">City</label>
+              {{ form.city }}
+            </div>
+            <div class="form-group">
+              <label class="form-label">State</label>
+              {{ form.state }}
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              {{ form.email }}
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone</label>
+              {{ form.phone }}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Public Business Description</label>
+            {{ form.description }}
+          </div>
+
+          <div style="margin: 20px 0; padding: 16px; background: var(--bg-secondary); border-radius: var(--radius-md); display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-size: 0.85rem; font-weight: 700;">Verification Status</div>
+              <div style="font-size: 0.8rem; color: var(--text-muted);">Verified badge displayed to all venue bookers</div>
+            </div>
+            {% if vendor.is_verified %}
+              <span class="badge badge-success"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Verified Partner</span>
+            {% else %}
+              <span class="badge badge-warning">Pending Review</span>
+            {% endif %}
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg">
+            Save Profile Details
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

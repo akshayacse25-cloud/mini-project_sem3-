@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}Enquiries & Quotations — {{ vendor.business_name }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Vendor Console</div>
+      <a href="{% url 'vendors:dashboard' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg> Dashboard Overview</a>
+      <a href="{% url 'vendors:my_services' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-box"></use></svg> My Service Packages</a>
+      <a href="{% url 'vendors:enquiries' %}" class="sidebar-link active"><svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg> Enquiries & Quotes</a>
+      <a href="{% url 'vendors:profile' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-building"></use></svg> Business Profile</a>
+      <a href="{% url 'accounts:profile_settings' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg> Account Settings</a>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div style="margin-bottom: 32px;">
+      <h1 style="font-size: 1.8rem; font-weight: 800; color: var(--text-primary); margin-bottom: 6px;">Client Enquiries & Quotations</h1>
+      <p style="color: var(--text-secondary); font-size: 0.95rem;">Review client event requirements, submit custom quotes, and confirm bookings</p>
+    </div>
+
+    <!-- Status Tabs -->
+    <div style="display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap;">
+      <a href="{% url 'vendors:enquiries' %}" class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-secondary{% endif %}">
+        All Enquiries
+      </a>
+      <a href="{% url 'vendors:enquiries' %}?status=pending" class="btn btn-sm {% if status_filter == 'pending' %}btn-primary{% else %}btn-secondary{% endif %}">
+        Pending Response
+      </a>
+      <a href="{% url 'vendors:enquiries' %}?status=quoted" class="btn btn-sm {% if status_filter == 'quoted' %}btn-primary{% else %}btn-secondary{% endif %}">
+        <svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg> Quoted Sent
+      </a>
+      <a href="{% url 'vendors:enquiries' %}?status=accepted" class="btn btn-sm {% if status_filter == 'accepted' %}btn-primary{% else %}btn-secondary{% endif %}">
+        <svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg> Accepted by Client
+      </a>
+      <a href="{% url 'vendors:enquiries' %}?status=booked" class="btn btn-sm {% if status_filter == 'booked' %}btn-primary{% else %}btn-secondary{% endif %}">
+        <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Confirmed / Booked
+      </a>
+    </div>
+
+    <div class="card">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th>Event Date</th>
+              <th>Hall Venue</th>
+              <th>Requested Package</th>
+              <th>Status</th>
+              <th>Quoted Price</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for enq in enquiries %}
+              <tr>
+                <td>
+                  <strong>{{ enq.customer.get_full_name|default:enq.customer.username }}</strong>
+                  <div style="font-size: 0.8rem; color: var(--text-muted);">{{ enq.customer.email }}</div>
+                </td>
+                <td>
+                  <strong>{{ enq.event_date|date:"d M Y" }}</strong>
+                </td>
+                <td>{{ enq.hall.name|default:"Direct Request" }}</td>
+                <td>
+                  {% if enq.package %}
+                    {{ enq.package.title }}
+                  {% else %}
+                    <span style="color: var(--text-muted);">Custom Request</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if enq.status == 'pending' %}
+                    <span class="badge badge-warning">Awaiting Quote</span>
+                  {% elif enq.status == 'quoted' %}
+                    <span class="badge badge-info">Quoted</span>
+                  {% elif enq.status == 'accepted' %}
+                    <span class="badge badge-success">Accepted by Client</span>
+                  {% elif enq.status == 'booked' %}
+                    <span class="badge badge-success">Confirmed Booked</span>
+                  {% elif enq.status == 'declined' %}
+                    <span class="badge badge-danger">Declined</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if enq.quoted_price %}
+                    <strong style="color: var(--primary);">₹{{ enq.quoted_price|floatformat:0 }}</strong>
+                  {% else %}
+                    <span style="color: var(--text-muted);">Not Quoted</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <a href="{% url 'vendors:enquiry_detail' pk=enq.pk %}" class="btn btn-primary btn-sm">
+                    {% if enq.status == 'pending' %}Send Quote{% else %}Review{% endif %}
+                  </a>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 48px; color: var(--text-secondary);">
+                  No enquiries matching this filter.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

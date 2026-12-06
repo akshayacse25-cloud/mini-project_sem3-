@@ -1,0 +1,76 @@
+# Image Credits & Licensing Information
+
+All venue imagery used in Community Hall Booking App is royalty-free stock photography under the Unsplash License, permitting commercial and non-commercial use without watermarks or royalties.
+
+### hall_1.webp
+- **Description:** Grand banquet ballroom with opulent chandeliers and round table setup
+- **Photographer:** Al Elmes
+- **Source URL:** https://unsplash.com/photos/ULm6YKe77jU
+- **License:** Unsplash License (Free commercial & personal use)
+
+### hall_2.webp
+- **Description:** Luxury ballroom banquet setup with romantic warm chandelier lighting
+- **Photographer:** Photos by Lanty
+- **Source URL:** https://unsplash.com/photos/O35rT6OytRo
+- **License:** Unsplash License (Free commercial & personal use)
+
+### hall_3.webp
+- **Description:** Outdoor celebration garden lawn with fairy lights and evening ambiance
+- **Photographer:** Chuttersnap
+- **Source URL:** https://unsplash.com/photos/aEnH4hJ_Mrs
+- **License:** Unsplash License (Free commercial & personal use)
+
+### hall_4.webp
+- **Description:** State-of-the-art conference hall and auditorium with modern presentation setup
+- **Photographer:** Alexandre Pellaes
+- **Source URL:** https://unsplash.com/photos/6vAjp0pscX0
+- **License:** Unsplash License (Free commercial & personal use)
+
+### hall_5.webp
+- **Description:** Regal indoor banquet hall with floral decorations and architectural archways
+- **Photographer:** Zoltan Tasi
+- **Source URL:** https://unsplash.com/photos/uVPV_nVfl3E
+- **License:** Unsplash License (Free commercial & personal use)
+
+### hall_6.webp
+- **Description:** Historic grand hall with high vaulted ceilings and reception tables
+- **Photographer:** Mitchell Luo
+- **Source URL:** https://unsplash.com/photos/K9QHL0Kvx_c
+- **License:** Unsplash License (Free commercial & personal use)
+
+### hall_7.webp
+- **Description:** Celebration dining banquet with elegant table arrangements and glassware
+- **Photographer:** Alasdair Elmes
+- **Source URL:** https://unsplash.com/photos/gpmwN_8Q2F4
+- **License:** Unsplash License (Free commercial & personal use)
+
+### hall_8.webp
+- **Description:** Romantic outdoor wedding pavilion and manicured courtyard lawn
+- **Photographer:** Samantha Gades
+- **Source URL:** https://unsplash.com/photos/x40Q9JRQ3E0
+- **License:** Unsplash License (Free commercial & personal use)
+
+### hall_9.webp
+- **Description:** Floral mandap and decorated bridal stage setting with ambient lighting
+- **Photographer:** Jeremy Wong
+- **Source URL:** https://unsplash.com/photos/-cmvXYFtdv0
+- **License:** Unsplash License (Free commercial & personal use)
+
+### hall_10.webp
+- **Description:** Festive celebration hall with warm ceiling lighting and vibrant party setup
+- **Photographer:** Michael Discenza
+- **Source URL:** https://unsplash.com/photos/M3AjGBv855Q
+- **License:** Unsplash License (Free commercial & personal use)
+
+### hall_11.webp
+- **Description:** Contemporary multipurpose event hall with stage, AV screens and seating
+- **Photographer:** Austin Neill
+- **Source URL:** https://unsplash.com/photos/hgO1wFPXl3I
+- **License:** Unsplash License (Free commercial & personal use)
+
+### fallback.webp
+- **Description:** Default fallback venue photograph for halls without custom imagery
+- **Photographer:** Al Elmes
+- **Source URL:** https://unsplash.com/photos/ULm6YKe77jU
+- **License:** Unsplash License (Free commercial & personal use)
+

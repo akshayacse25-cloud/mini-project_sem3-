@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% block title %}My Vendor Enquiries & Quotes — Community Hall Booking App{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Customer Menu</div>
+      <a href="{% url 'core:customer_dashboard' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg> Customer Dashboard</a>
+      <a href="{% url 'bookings:my_bookings' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg> My Bookings</a>
+      <a href="{% url 'vendors:customer_enquiries' %}" class="sidebar-link active"><svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg> Vendor Quotes</a>
+      <a href="{% url 'bookings:cart' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-cart"></use></svg> Event Cart</a>
+      <a href="{% url 'halls:saved' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg> Shortlisted Venues</a>
+      <a href="{% url 'accounts:match_preferences' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg> Match Preferences</a>
+      <a href="{% url 'accounts:profile_settings' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg> Profile Settings</a>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div style="margin-bottom: 28px;">
+      <h1 style="font-size: 1.8rem; font-weight: 800; color: var(--text-primary); margin-bottom: 6px;">Vendor Enquiries & Quotations</h1>
+      <p style="color: var(--text-secondary); font-size: 0.95rem;">
+        Track quotation progress for event decorators, caterers, photographers, and entertainment partners.
+      </p>
+    </div>
+
+    <!-- Rule Banner -->
+    <div style="background: rgba(15,118,110,0.08); border-left: 4px solid var(--primary); padding: 14px 18px; border-radius: var(--radius-sm); margin-bottom: 28px; font-size: 0.88rem; color: var(--text-primary);">
+      <svg class="icon" aria-hidden="true"><use href="#i-bulb"></use></svg> <strong>Quotation Workflow:</strong> Once a vendor submits a formal quotation, you can <em>Accept</em> it here. Only accepted quotations can be added to your unified event cart & final invoice.
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+      {% for enq in enquiries %}
+        <div class="card" style="padding: 24px;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 16px;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--text-primary);">{{ enq.vendor.business_name }}</h3>
+                <span class="badge badge-secondary" style="text-transform: capitalize;">{{ enq.vendor.get_category_display }}</span>
+              </div>
+              <div style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 4px;">
+                <span><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg> Event: <strong>{{ enq.event_date|date:"l, d M Y" }}</strong></span>
+                {% if enq.hall %}
+                  <span> • <svg class="icon" aria-hidden="true"><use href="#i-building"></use></svg> Venue: <strong>{{ enq.hall.name }}</strong></span>
+                {% endif %}
+                {% if enq.package %}
+                  <span> • <svg class="icon" aria-hidden="true"><use href="#i-box"></use></svg> Package: <strong>{{ enq.package.title }}</strong></span>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Status Pill -->
+            <div>
+              {% if enq.status == 'pending' %}
+                <span class="badge badge-warning" style="font-size: 0.82rem; padding: 6px 14px;">Awaiting Vendor Quote</span>
+              {% elif enq.status == 'quoted' %}
+                <span class="badge badge-info" style="font-size: 0.82rem; padding: 6px 14px;"><svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg> Quotation Ready for Review</span>
+              {% elif enq.status == 'accepted' %}
+                <span class="badge badge-success" style="font-size: 0.82rem; padding: 6px 14px;"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Quotation Accepted</span>
+              {% elif enq.status == 'booked' %}
+                <span class="badge badge-success" style="font-size: 0.82rem; padding: 6px 14px;"><svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg> Booked in Invoice</span>
+              {% elif enq.status == 'declined' %}
+                <span class="badge badge-danger" style="font-size: 0.82rem; padding: 6px 14px;"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg> Declined</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Requirements snippet -->
+          <div style="background: var(--bg-secondary); padding: 12px 16px; border-radius: var(--radius-sm); font-size: 0.88rem; margin-bottom: 16px;">
+            <span style="font-weight: 600; color: var(--text-secondary);">Your Requirements:</span> {{ enq.requirements }}
+          </div>
+
+          <!-- Quotation Resolution Section -->
+          {% if enq.status == 'quoted' %}
+            <div style="border: 1.5px solid rgba(59,130,246,0.3); background: rgba(59,130,246,0.05); border-radius: var(--radius-md); padding: 18px; margin-bottom: 16px;">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
+                <span style="font-size: 0.85rem; font-weight: 700; text-transform: uppercase; color: var(--info);">Official Vendor Quotation</span>
+                <span style="font-size: 1.5rem; font-weight: 900; color: var(--primary);">₹{{ enq.quoted_price|floatformat:0 }}</span>
+              </div>
+
+              {% if enq.quotation_note %}
+                <p style="font-size: 0.9rem; color: var(--text-primary); margin-bottom: 14px; line-height: 1.5;">
+                  <strong>Vendor Note:</strong> {{ enq.quotation_note }}
+                </p>
+              {% endif %}
+
+              <div style="display: flex; gap: 12px; align-items: center; justify-content: flex-end;">
+                <form method="post" action="{% url 'vendors:respond_quotation' pk=enq.pk %}" style="display: inline;">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="decline">
+                  <button type="submit" class="btn btn-secondary btn-sm" onclick="return confirm('Decline this quotation?')">
+                    Decline Quote
+                  </button>
+                </form>
+
+                <form method="post" action="{% url 'vendors:respond_quotation' pk=enq.pk %}" style="display: inline;">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="accept">
+                  <button type="submit" class="btn btn-success btn-sm" style="font-weight: 700;">
+                    <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Accept Quotation
+                  </button>
+                </form>
+              </div>
+            </div>
+          {% elif enq.status == 'accepted' %}
+            <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(16,185,129,0.08); padding: 14px 18px; border-radius: var(--radius-md); margin-bottom: 8px;">
+              <div>
+                <span style="font-weight: 700; color: var(--success);">Accepted Quoted Amount:</span>
+                <span style="font-size: 1.25rem; font-weight: 900; color: var(--text-primary); margin-left: 8px;">₹{{ enq.quoted_price|floatformat:0 }}</span>
+              </div>
+              <a href="{% url 'bookings:add_to_cart' enquiry_id=enq.id %}" class="btn btn-primary btn-sm">
+                <svg class="icon" aria-hidden="true"><use href="#i-cart"></use></svg> Add to Event Cart
+              </a>
+            </div>
+          {% elif enq.status == 'booked' %}
+            <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(16,185,129,0.08); padding: 12px 18px; border-radius: var(--radius-md);">
+              <span style="color: var(--success); font-weight: 600;">Service finalized and booked with invoice.</span>
+              <a href="{% url 'bookings:cart' %}" class="btn btn-secondary btn-sm">View in Cart / Invoice</a>
+            </div>
+          {% else %}
+            <!-- Unresolved State (Pending) -->
+            <div style="display: flex; justify-content: space-between; align-items: center; color: var(--text-muted); font-size: 0.85rem; padding-top: 8px;">
+              <span>Enquiry is being reviewed by the vendor. Quotation usually arrives within 24 hours.</span>
+              <button class="btn btn-secondary btn-sm" disabled title="Service cannot be booked until quote is accepted">
+                <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg> Add to Cart (Disabled)
+              </button>
+            </div>
+          {% endif %}
+        </div>
+      {% empty %}
+        <div class="card" style="padding: 48px 24px; text-align: center;">
+          <div style="font-size: 3rem; margin-bottom: 12px;"><svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg></div>
+          <h3 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 8px;">No Vendor Enquiries Yet</h3>
+          <p style="color: var(--text-secondary); max-width: 440px; margin: 0 auto 20px;">
+            Visit any venue detail page to explore local caterers, decorators, and photographers, and request custom quotes!
+          </p>
+          <a href="{% url 'halls:list' %}" class="btn btn-primary">Browse Venues & Vendors</a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+

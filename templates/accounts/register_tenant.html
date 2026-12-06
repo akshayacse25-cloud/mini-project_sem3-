@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Register Venue Organisation — Community Hall Booking App{% endblock %}
+
+{% block content %}
+<div style="min-height: calc(100vh - 200px); display: flex; align-items: center; justify-content: center; padding: 40px 16px;">
+  <div class="card" style="width: 100%; max-width: 640px; box-shadow: var(--shadow-xl); border-radius: var(--radius-xl);">
+    <div class="card-header" style="text-align: center; padding: 28px 24px 16px; border-bottom: 1px solid var(--border-light);">
+      <div style="font-size: 2rem; margin-bottom: 6px;"><svg class="icon" aria-hidden="true"><use href="#i-building"></use></svg></div>
+      <h2 style="font-size: 1.4rem; font-weight: 800; color: var(--text-primary); margin-bottom: 4px;">Venue Organisation Sign Up</h2>
+      <p style="color: var(--text-secondary); font-size: 0.88rem;">Create your hospitality group and start listing banquet & convention halls</p>
+    </div>
+
+    <div class="card-body" style="padding: 28px;">
+      <form method="post">
+        {% csrf_token %}
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="id_first_name">Owner First Name *</label>
+            {{ form.first_name }}
+            {% if form.first_name.errors %}<div class="form-error">{{ form.first_name.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="id_last_name">Owner Last Name *</label>
+            {{ form.last_name }}
+            {% if form.last_name.errors %}<div class="form-error">{{ form.last_name.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="id_email">Account Email *</label>
+            {{ form.email }}
+            {% if form.email.errors %}<div class="form-error">{{ form.email.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="id_phone">Direct Phone *</label>
+            {{ form.phone }}
+            {% if form.phone.errors %}<div class="form-error">{{ form.phone.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_organisation_name">Organisation / Company Name *</label>
+          {{ form.organisation_name }}
+          {% if form.organisation_name.errors %}<div class="form-error">{{ form.organisation_name.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="id_city">Primary City *</label>
+            {{ form.city }}
+            {% if form.city.errors %}<div class="form-error">{{ form.city.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="id_state">State *</label>
+            {{ form.state }}
+            {% if form.state.errors %}<div class="form-error">{{ form.state.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_organisation_description">Organisation Description</label>
+          {{ form.organisation_description }}
+          {% if form.organisation_description.errors %}<div class="form-error">{{ form.organisation_description.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="id_password1">Password *</label>
+            {{ form.password1 }}
+            {% if form.password1.errors %}<div class="form-error">{{ form.password1.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="id_password2">Confirm Password *</label>
+            {{ form.password2 }}
+            {% if form.password2.errors %}<div class="form-error">{{ form.password2.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full btn-lg" style="margin-top: 16px;">
+          Create Venue Organisation
+        </button>
+      </form>
+
+      <div style="text-align: center; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-light); font-size: 0.88rem; color: var(--text-secondary);">
+        Already registered? <a href="{% url 'accounts:login' %}" style="font-weight: 700; color: var(--primary);">Sign In</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

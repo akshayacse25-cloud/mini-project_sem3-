@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Shortlisted Venues — Community Hall Booking App{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Customer Menu</div>
+      <a href="{% url 'core:customer_dashboard' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg> Customer Dashboard</a>
+      <a href="{% url 'bookings:my_bookings' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg> My Bookings</a>
+      <a href="{% url 'halls:saved' %}" class="sidebar-link active"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg> Shortlisted Venues</a>
+      <a href="{% url 'accounts:match_preferences' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg> Match Preferences</a>
+      <a href="{% url 'accounts:profile_settings' %}" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg> Profile Settings</a>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div style="margin-bottom: 32px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;">
+      <div>
+        <h1 style="font-size: 1.8rem; font-weight: 800; color: var(--text-primary); margin-bottom: 6px;">Your Shortlisted Venues</h1>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;">Halls saved for your upcoming celebrations and comparisons</p>
+      </div>
+      <a href="{% url 'halls:list' %}" class="btn btn-outline btn-sm">
+        + Discover More Halls
+      </a>
+    </div>
+
+    {% if saved_entries %}
+      <div class="halls-grid">
+        {% for entry in saved_entries %}
+          {% with hall=entry.hall %}
+            <div class="card hall-card">
+              <div class="hall-photo" style="height: 180px;">
+                <img src="{{ hall.primary_photo_url }}" alt="Representative stock photograph for {{ hall.name }}" onerror="this.onerror=null;this.src='/static/images/halls/fallback.webp';">
+                <div class="hall-photo-scrim" style="justify-content: flex-end;">
+                  <strong style="font-size: 1.1rem; color: white;">{{ hall.name }}</strong>
+                </div>
+              </div>
+
+              <div class="hall-card-body">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <span class="hall-card-location"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg> {{ hall.location.city }}</span>
+                  <span class="hall-card-rating"><svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg> {{ hall.rating }}</span>
+                </div>
+
+                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 12px;">
+                  <svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg> {{ hall.capacity_min }}–{{ hall.capacity_max }} guests • <span style="text-transform: capitalize;">{{ hall.hall_type }}</span>
+                </div>
+
+                <div style="border-top: 1px solid var(--border-light); padding-top: 12px; display: flex; justify-content: space-between; align-items: center;">
+                  <div class="hall-card-price">
+                    ₹{{ hall.starting_price|floatformat:0 }} <span>/day</span>
+                  </div>
+                  <div style="display: flex; gap: 8px;">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSaveHall({{ hall.id }}, this)" title="Remove">
+                      <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+                    </button>
+                    <a href="{% url 'halls:detail' pk=hall.pk %}" class="btn btn-primary btn-sm">
+                      View
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% endwith %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card" style="padding: 60px 24px; text-align: center;">
+        <div style="font-size: 3rem; margin-bottom: 12px;"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg></div>
+        <h3 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 8px;">No Shortlisted Venues Yet</h3>
+        <p style="color: var(--text-secondary); max-width: 440px; margin: 0 auto 24px;">
+          When browsing venues, click the heart icon on any venue to save it here for convenient review and comparison.
+        </p>
+        <a href="{% url 'halls:list' %}" class="btn btn-primary">Browse Venues Now</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
